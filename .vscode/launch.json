@@ -1,0 +1,518 @@
+{
+  // Use IntelliSense to learn about possible attributes.
+  // Hover to view descriptions of existing attributes.
+  // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+  "version": "0.2.0",
+  "configurations": [
+   {
+      "type": "java",
+      "name": "EITRGROUP",
+      "request": "launch",
+      "mainClass": "EITRGROUP",
+      "projectName": "01_SPOJ_2bc3f8c1"
+   },
+   {
+      "type": "java",
+      "name": "EIPRF_Treasures",
+      "request": "launch",
+      "mainClass": "EIPRF_Treasures",
+      "projectName": "01_SPOJ_2bc3f8c1"
+   },
+   {
+      "type": "java",
+      "name": "EIMAXHTR",
+      "request": "launch",
+      "mainClass": "EIMAXHTR",
+      "projectName": "01_SPOJ_2bc3f8c1"
+   },
+   {
+      "type": "java",
+      "name": "EIMINSPAN",
+      "request": "launch",
+      "mainClass": "EIMINSPAN",
+      "projectName": "01_SPOJ_2bc3f8c1"
+   },
+   {
+      "type": "java",
+      "name": "EIMINDISTA",
+      "request": "launch",
+      "mainClass": "EIMINDISTA",
+      "projectName": "01_SPOJ_2bc3f8c1"
+   },
+   {
+      "type": "java",
+      "name": "EIBIPARTITE",
+      "request": "launch",
+      "mainClass": "EIBIPARTITE",
+      "projectName": "01_SPOJ_2bc3f8c1"
+   },
+   {
+      "type": "java",
+      "name": "EIUMLMK2",
+      "request": "launch",
+      "mainClass": "EIUMLMK2",
+      "projectName": "01_SPOJ_2bc3f8c1"
+   },
+   {
+      "type": "java",
+      "name": "EIMULEMA",
+      "request": "launch",
+      "mainClass": "EIMULEMA",
+      "projectName": "01_SPOJ_2bc3f8c1"
+   },
+   {
+      "type": "java",
+      "name": "EITREORD_HashMap",
+      "request": "launch",
+      "mainClass": "EITREORD_HashMap",
+      "projectName": "01_SPOJ_2bc3f8c1"
+   },
+   {
+      "type": "java",
+      "name": "EITREORD",
+      "request": "launch",
+      "mainClass": "EITREORD",
+      "projectName": "01_SPOJ_2bc3f8c1"
+   },
+   {
+      "type": "java",
+      "name": "EIFBF",
+      "request": "launch",
+      "mainClass": "EIFBF",
+      "projectName": "01_SPOJ_2bc3f8c1"
+   },
+   {
+      "type": "java",
+      "name": "EIUEAPOST",
+      "request": "launch",
+      "mainClass": "EIUEAPOST",
+      "projectName": "01_SPOJ_2bc3f8c1"
+   },
+   {
+      "type": "java",
+      "name": "EIINPUR2",
+      "request": "launch",
+      "mainClass": "EIINPUR2",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIINPUR",
+      "request": "launch",
+      "mainClass": "EIINPUR",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUCRDT",
+      "request": "launch",
+      "mainClass": "EIUCRDT",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIERROR",
+      "request": "launch",
+      "mainClass": "EIERROR",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "MemberCardManagement",
+      "request": "launch",
+      "mainClass": "MemberCardManagement",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUATTEND3",
+      "request": "launch",
+      "mainClass": "EIUATTEND3",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUPAGES",
+      "request": "launch",
+      "mainClass": "ada_01.src.EIUPAGES",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUBKACCOUNT",
+      "request": "launch",
+      "mainClass": "EIUBKACCOUNT",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIULOGFILE_SlideWindow",
+      "request": "launch",
+      "mainClass": "EIULOGFILE_SlideWindow",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUASSEMBLY",
+      "request": "launch",
+      "mainClass": "EIUASSEMBLY",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUGWAR",
+      "request": "launch",
+      "mainClass": "EIUGWAR",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "App",
+      "request": "launch",
+      "mainClass": "App",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUMINDIST_Version2",
+      "request": "launch",
+      "mainClass": "EIUMINDIST_Version2",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "RecursionExample",
+      "request": "launch",
+      "mainClass": "RecursionExample",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUMINDIST",
+      "request": "launch",
+      "mainClass": "EIUMINDIST",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUINV",
+      "request": "launch",
+      "mainClass": "EIUINV",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EISCH2_Ver2",
+      "request": "launch",
+      "mainClass": "EISCH2_Ver2",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIULOGFILE2",
+      "request": "launch",
+      "mainClass": "EIULOGFILE2",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIULOGFILE",
+      "request": "launch",
+      "mainClass": "EIULOGFILE",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIDUPBOD_VERSION2",
+      "request": "launch",
+      "mainClass": "EIDUPBOD_VERSION2",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EISTOCK2",
+      "request": "launch",
+      "mainClass": "EISTOCK2",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EISTOCK",
+      "request": "launch",
+      "mainClass": "EISTOCK",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EICARDSYS",
+      "request": "launch",
+      "mainClass": "EICARDSYS",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUMEDARRAY4_QuickSelect",
+      "request": "launch",
+      "mainClass": "EIUMEDARRAY4_QuickSelect",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIAPPLEBOX_MergeSort",
+      "request": "launch",
+      "mainClass": "EIAPPLEBOX_MergeSort",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUMEDARRAY4_MergeSort",
+      "request": "launch",
+      "mainClass": "EIUMEDARRAY4_MergeSort",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EISCH2",
+      "request": "launch",
+      "mainClass": "EISCH2",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUMERSORT_Ver2",
+      "request": "launch",
+      "mainClass": "EIUMERSORT_Ver2",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUPH011",
+      "request": "launch",
+      "mainClass": "EIUPH011",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUMEDARRAY4_QuickSort",
+      "request": "launch",
+      "mainClass": "EIUMEDARRAY4_QuickSort",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUMERSORT_Debug",
+      "request": "launch",
+      "mainClass": "EIUMERSORT_Debug",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUQUISORT_MO3",
+      "request": "launch",
+      "mainClass": "EIUQUISORT_MO3",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUQUISORT_Basic",
+      "request": "launch",
+      "mainClass": "EIUQUISORT_Basic",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUQUISORT",
+      "request": "launch",
+      "mainClass": "EIUQUISORT",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUMERSORT",
+      "request": "launch",
+      "mainClass": "EIUMERSORT",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIAPPLEBOX",
+      "request": "launch",
+      "mainClass": "EIAPPLEBOX",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUBISEA",
+      "request": "launch",
+      "mainClass": "EIUBISEA",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIBHOUSE",
+      "request": "launch",
+      "mainClass": "EIBHOUSE",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUGRDSA2",
+      "request": "launch",
+      "mainClass": "EIUGRDSA2",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUMEDARRAY4",
+      "request": "launch",
+      "mainClass": "EIUMEDARRAY4",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUSESOR",
+      "request": "launch",
+      "mainClass": "EIUSESOR",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUBUSOR",
+      "request": "launch",
+      "mainClass": "EIUBUSOR",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUPOWMOD2",
+      "request": "launch",
+      "mainClass": "EIUPOWMOD2",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EISTULI",
+      "request": "launch",
+      "mainClass": "EISTULI",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EISCHSH",
+      "request": "launch",
+      "mainClass": "EISCHSH",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIHPROFIT",
+      "request": "launch",
+      "mainClass": "EIHPROFIT",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EITASKDIS",
+      "request": "launch",
+      "mainClass": "EITASKDIS",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUSTACKS",
+      "request": "launch",
+      "mainClass": "EIUSTACKS",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUGRDSA",
+      "request": "launch",
+      "mainClass": "EIUGRDSA",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIGRADU",
+      "request": "launch",
+      "mainClass": "EIGRADU",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EIUSLS",
+      "request": "launch",
+      "mainClass": "EIUSLS",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EILINKED$LinkedList",
+      "request": "launch",
+      "mainClass": "EILINKED$LinkedList",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "EILINKED",
+      "request": "launch",
+      "mainClass": "EILINKED",
+      "projectName": "01_SPOJ_7bc194ea"
+   },
+   {
+      "type": "java",
+      "name": "App",
+      "request": "launch",
+      "mainClass": "App",
+      "projectName": "01_SPOJ_249fedf3"
+   },
+   {
+      "type": "java",
+      "name": "EICREDIT",
+      "request": "launch",
+      "mainClass": "EICREDIT",
+      "projectName": "01_SPOJ_249fedf3"
+   },
+   {
+      "type": "java",
+      "name": "EIDUPBOD_Ver2",
+      "request": "launch",
+      "mainClass": "EIDUPBOD_Ver2",
+      "projectName": "01_SPOJ_249fedf3"
+   },
+   {
+      "type": "java",
+      "name": "EIDUPBOD",
+      "request": "launch",
+      "mainClass": "EIDUPBOD",
+      "projectName": "01_SPOJ_249fedf3"
+   },
+   {
+      "type": "java",
+      "name": "Current File",
+      "request": "launch",
+      "mainClass": "${file}"
+   },
+   {
+      "type": "java",
+      "name": "EILINKEA$LinkedList",
+      "request": "launch",
+      "mainClass": "EILINKEA$LinkedList",
+      "projectName": "01_SPOJ_249fedf3"
+   },
+   {
+      "type": "java",
+      "name": "EILINKED$LinkedList",
+      "request": "launch",
+      "mainClass": "EILINKED$LinkedList",
+      "projectName": "01_SPOJ_249fedf3"
+   },
+   {
+      "type": "java",
+      "name": "EIUGRADE",
+      "request": "launch",
+      "mainClass": "EIUGRADE",
+      "projectName": "01_SPOJ_249fedf3"
+   }
+]
+}
