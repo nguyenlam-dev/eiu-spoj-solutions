@@ -33,8 +33,8 @@ Choosing the right input reader is critical to avoid **Time Limit Exceeded (TLE)
 | Reader | Location | Implementation Detail | Execution Speed ($10^5$ inputs) | Verdict / Recommended Usage |
 |---|---|---|---|---|
 | **Standard `Scanner`** | `java.util.Scanner` | Java built-in Regex scanner | ~0.5s – 1.2s | Suitable only for simple/introductory problems ($N \le 10^4$). High regex & sync overhead. |
-| **`InputReader`** | [`sample/InputReader.java`](file:///A:/Academic/SPOJ/codes/sample/InputReader.java) | `BufferedReader` + `StringTokenizer` | ~0.05s – 0.15s | **5x–8x faster**. Standard choice for competitive programming ($N \ge 10^5$). |
-| **`FastScanner`** | [`sample/FastScanner.java`](file:///A:/Academic/SPOJ/codes/sample/FastScanner.java) | `InputStream` 64KB byte-buffer parsing | ~0.02s – 0.08s | **10x–15x faster**. Extreme performance for massive input streams ($N \ge 10^6$). |
+| **`InputReader`** | [`sample/InputReader.java`] | `BufferedReader` + `StringTokenizer` | ~0.05s – 0.15s | **5x–8x faster**. Standard choice for competitive programming ($N \ge 10^5$). |
+| **`FastScanner`** | [`sample/FastScanner.java`] | `InputStream` 64KB byte-buffer parsing | ~0.02s – 0.08s | **10x–15x faster**. Extreme performance for massive input streams ($N \ge 10^6$). |
 
 ---
 
@@ -42,13 +42,13 @@ Choosing the right input reader is critical to avoid **Time Limit Exceeded (TLE)
 
 Solutions follow the official problem codes assigned on [EIU OJ](https://oj.eiu.edu.vn/) (typically prefixed with `EI` or `EIU`):
 
-- **`EI<PROBLEM>.java`**  
+- **`EI<PROBLEM>.java`**
   Canonical and latest solution implementation for the problem.
 
-- **`EI<PROBLEM>_<ALGORITHM>.java`** (e.g., `EIBIPARTITE_BFS.java`, `EITREORD_HashMap.java`, `EIUMEDARRAY4_QuickSelect.java`)  
+- **`EI<PROBLEM>_<ALGORITHM>.java`** (e.g., `EIBIPARTITE_BFS.java`, `EITREORD_HashMap.java`, `EIUMEDARRAY4_QuickSelect.java`)
   Meaningful alternate implementations utilizing specific algorithms or data structures.
 
-- **`EI<PROBLEM>_Ver2.java`**  
+- **`EI<PROBLEM>_Ver2.java`**
   Alternate valid implementation retained when no concise algorithm-specific suffix applies.
 
 ---
