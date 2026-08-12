@@ -1,136 +1,107 @@
-import java.io.*;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
 
 public class EIBIRTHDAY {
-   static InputReader reader = new InputReader(System.in);
-   static StringBuilder sb = new StringBuilder();
+    static final Scanner SCANNER = new Scanner(System.in);
 
-   public static void main(String[] args) {
-      int numberOfPeople = reader.nextInt(); // Vertices
-      int numberOfRelationships = reader.nextInt(); // Edges
-      int currentDate = reader.nextInt();
-      int nextKDays = reader.nextInt();
+    public static void main(String[] args) {
+        int nVertices = SCANNER.nextInt();
+        int nEdges = SCANNER.nextInt();
+        int currentDate = SCANNER.nextInt();
+        int nextKDays = SCANNER.nextInt();
 
-      Vertex[] vertices = createGraph(numberOfPeople, currentDate, nextKDays);
-      connectEdges(numberOfRelationships, vertices);
+        Vertex[] graph = createGraph(nVertices);
+        connectGraph(nEdges, graph);
 
-      for (Vertex vertex : vertices) {
-         sb.append(vertex.calculateHasBirthdayPeople()).append(" ");
-      }
+        printNeighbours(currentDate, nextKDays, graph);
+    }
 
-      System.out.print(sb);
-   }
+    public static Vertex[] createGraph(int nVertices) {
+        Vertex[] graph = new Vertex[nVertices];
 
-   static Vertex[] createGraph(int numberOfVertices, int currentDate, int nextKDays) {
-      Vertex[] graph = new Vertex[numberOfVertices];
-      for (int i = 0; i < numberOfVertices; i++) {
-         int birthday = reader.nextInt();
-         Vertex vertex = new Vertex(i, birthday);
-         vertex.hasBirthday = checkBirthday(currentDate, nextKDays, birthday);
-         graph[i] = vertex;
-      }
-      return graph;
-   }
+        for (int i = 0; i < graph.length; i++) {
+            graph[i] = new Vertex(i, SCANNER.nextInt());
+        }
 
-   static void connectEdges(int numberOfEdges, Vertex[] vertices) {
-      for (int i = 0; i < numberOfEdges; i++) {
-         int fromVertex = reader.nextInt();
-         int toVertex = reader.nextInt();
+        return graph;
+    }
 
-         Vertex firstVertex = vertices[fromVertex];
-         Vertex secondVertex = vertices[toVertex];
+    public static void connectGraph(int nEdges, Vertex[] graph) {
+        for (int i = 0; i < nEdges; i++) {
+            Vertex u = graph[SCANNER.nextInt()];
+            Vertex v = graph[SCANNER.nextInt()];
 
-         if (!firstVertex.adjacentVertices.contains(secondVertex)) {
-            firstVertex.addAdjacentVertex(secondVertex);
-            secondVertex.addAdjacentVertex(firstVertex);
-         }
-      }
-   }
+            u.connect(v);
+            v.connect(u);
+        }
+    }
 
-   static boolean checkBirthday(int currentDate, int nextKDays, int birthday) {
-      // Trường hợp chưa sang năm
-      if ((currentDate + nextKDays <= 365) && (currentDate <= birthday) && (birthday <= currentDate + nextKDays)) {
-         return true;
-      }
 
-      // Trường hợp sang năm (dùng % trong trường hợp nextKDays > 365)
-      if ((currentDate + nextKDays > 365) && ((currentDate <= birthday) || birthday <= ((currentDate + nextKDays) % 365))) {
-         return true;
-      }
-      return false;
-   }
+    public static void printNeighbours(int currentDate, int nextKDays, Vertex[] graph) {
+        for (Vertex vertex : graph) {
+            vertex.countNextKDaysFriends(currentDate, nextKDays);
+            System.out.print(vertex.getNextKDaysCounter() + " ");
+        }
+    }
 
-   static class Vertex {
-      int id;
-      int birthday;
-      boolean hasBirthday = false;
-      List<Vertex> adjacentVertices = new ArrayList<>();
+    static class Vertex {
+        int id;
+        int dateOfBirth;
+        int nextKDaysCounter = 0;
 
-      public Vertex(int id, int birthday) {
-         this.id = id;
-         this.birthday = birthday;
-      }
+        List<Vertex> neighbours = new ArrayList<>();
 
-      public void addAdjacentVertex(Vertex vertex) {
-         adjacentVertices.add(vertex);
-      }
+        public Vertex(int id, int dateOfBirth) {
+            this.id = id;
+            this.dateOfBirth = dateOfBirth;
+        }
 
-      public int calculateHasBirthdayPeople() {
-         int numberOfPeople = 0;
-         for (Vertex vertex : adjacentVertices) {
-            if (vertex.hasBirthday) {
-               numberOfPeople++;
+        public void connect(Vertex vertex) {
+            neighbours.add(vertex);
+        }
+
+        public void countNextKDaysFriends(int currentDate, int nextKDays) {
+            for (Vertex neighbour : neighbours) {
+                if (hasBirthdayWithinDays(currentDate, nextKDays, neighbour.dateOfBirth)) {
+                    nextKDaysCounter++;
+                }
             }
-         }
-         return numberOfPeople;
-      }
-   }
+        }
 
-   static class InputReader {
-      StringTokenizer tokenizer;
-      BufferedReader reader;
-      String token;
-      String temp;
-
-      public InputReader(InputStream stream) {
-         tokenizer = null;
-         reader = new BufferedReader(new InputStreamReader(stream));
-      }
-
-      public InputReader(FileInputStream stream) {
-         tokenizer = null;
-         reader = new BufferedReader(new InputStreamReader(stream));
-      }
-
-      public String nextLine() throws IOException {
-         return reader.readLine();
-      }
-
-      public String next() {
-         while (tokenizer == null || !tokenizer.hasMoreTokens()) {
-            try {
-               if (temp != null) {
-                  tokenizer = new StringTokenizer(temp);
-                  temp = null;
-               } else {
-                  tokenizer = new StringTokenizer(reader.readLine());
-               }
-            } catch (IOException e) {
+        private boolean hasBirthdayWithinDays(int current, int k, int dob) {
+            if (hasPassedNewYear(current, k)) {
+                // oldK = 365 - current;
+                int newK = k - (365 - current);
+                return (hasBirthdayInPrevYear(current, dob) || hasBirthdayInNextYear(newK, dob));
+            } else {
+                return hasBirthdayInCurrYear(current, dob, k);
             }
-         }
-         return tokenizer.nextToken();
-      }
+        }
 
-      public double nextDouble() {
-         return Double.parseDouble(next());
-      }
+        // CASE: (CURRENT + K) STILL IN OLD YEAR
+        private boolean hasBirthdayInCurrYear(int current, int dob, int k) {
+            return current <= dob && dob <= current + k;
+        }
+        // END CASE
 
-      public int nextInt() {
-         return Integer.parseInt(next());
-      }
+        // CASE: (CURRENT + K) IN NEW YEAR.
+        private boolean hasBirthdayInPrevYear(int current, int dob) {
+            return current <= dob;
+        }
 
-      public long nextLong() {
-         return Long.parseLong(next());
-      }
-   }
+        private boolean hasBirthdayInNextYear(int newK, int dob) {
+            return dob <= newK;
+        }
+        // END CASE
+
+        private boolean hasPassedNewYear(int current, int k) {
+            return current + k > 365;
+        }
+
+        public int getNextKDaysCounter() {
+            return nextKDaysCounter;
+        }
+
+    }
 }

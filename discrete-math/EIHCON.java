@@ -1,114 +1,78 @@
-import java.io.BufferedReader;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.StringTokenizer;
+import java.util.Scanner;
 
 public class EIHCON {
-   static InputReader reader = new InputReader(System.in);
-   static StringBuilder sb = new StringBuilder();
+    static Scanner reader = new Scanner(System.in);
 
-   public static void main(String[] args) {
-      int numberOfVertices = reader.nextInt();
-      int numberOfEdges = reader.nextInt();
-      int numberOfQueries = reader.nextInt();
+    public static void main(String[] args) {
+        int nVertices = reader.nextInt();
+        int nEdges = reader.nextInt();
+        int nQueries = reader.nextInt();
 
-      Vertex[] directedGraph = new Vertex[numberOfVertices + 1];
-      for (int i = 1; i <= numberOfVertices; i++) {
-         directedGraph[i] = new Vertex(i);
-      }
+        Vertex[] graph = createGraph(nVertices);
+        connectGraph(nEdges, graph);
 
-      for (int i = 0; i < numberOfEdges; i++) {
-         int toVertex = reader.nextInt();
-         int fromVertex = reader.nextInt();
+        doQueries(nQueries, graph);
+    }
 
-         directedGraph[fromVertex].adjacentVertex.add(directedGraph[toVertex]);
-      }
+    public static Vertex[] createGraph(int nVertices) {
+        Vertex[] graph = new Vertex[nVertices + 1];
 
-      for (int i = 0; i < numberOfQueries; i++) {
-         int fromVertex = reader.nextInt();
-         int toVertex = reader.nextInt();
+        for (int i = 1; i < graph.length; i++) {
+            graph[i] = new Vertex(i);
+        }
 
-         if (directedGraph[fromVertex].adjacentVertex.contains(directedGraph[toVertex])) {
-            sb.append("Y\n");
-         } else {
-            boolean flag = false;
-            for (Vertex vertex : directedGraph[fromVertex].adjacentVertex) {
-               if (vertex.adjacentVertex.contains(directedGraph[toVertex])) {
-                  flag = true;
-                  break;
-               }
-            }
+        return graph;
+    }
 
-            if (flag) {
-               sb.append("Y\n");
+    public static void connectGraph(int nEdges, Vertex[] graph) {
+        for (int i = 0; i < nEdges; i++) {
+            Vertex u = graph[reader.nextInt()];
+            Vertex v = graph[reader.nextInt()];
+
+            v.connect(u);
+        }
+    }
+
+    public static void doQueries(int nQueries, Vertex[] graph) {
+        for (int i = 0; i < nQueries; i++) {
+            Vertex a = graph[reader.nextInt()];
+            Vertex b = graph[reader.nextInt()];
+
+            if (a.isPathExists(b)) {
+                System.out.println("Y");
             } else {
-               sb.append("N\n");
+                System.out.println("N");
             }
-         }
-      }
+        }
+    }
 
-      System.out.print(sb);
-   }
 
-   static class Vertex {
-      int id;
-      List<Vertex> adjacentVertex = new ArrayList<>();
+    static class Vertex {
+        int id;
+        List<Vertex> adjacentVertices = new ArrayList<>();
 
-      public Vertex(int id) {
-         this.id = id;
-      }
+        public Vertex(int id) {
+            this.id = id;
+        }
 
-   }
+        public void connect(Vertex vertex) {
+            adjacentVertices.add(vertex);
+        }
 
-   static class InputReader {
-      StringTokenizer tokenizer;
-      BufferedReader reader;
-      String token;
-      String temp;
-
-      public InputReader(InputStream stream) {
-         tokenizer = null;
-         reader = new BufferedReader(new InputStreamReader(stream));
-      }
-
-      public InputReader(FileInputStream stream) {
-         tokenizer = null;
-         reader = new BufferedReader(new InputStreamReader(stream));
-      }
-
-      public String nextLine() throws IOException {
-         return reader.readLine();
-      }
-
-      public String next() {
-         while (tokenizer == null || !tokenizer.hasMoreTokens()) {
-            try {
-               if (temp != null) {
-                  tokenizer = new StringTokenizer(temp);
-                  temp = null;
-               } else {
-                  tokenizer = new StringTokenizer(reader.readLine());
-               }
-            } catch (IOException e) {
+        public boolean isPathExists(Vertex vertex) {
+            if (adjacentVertices.contains(vertex)) {
+                return true;
             }
-         }
-         return tokenizer.nextToken();
-      }
 
-      public double nextDouble() {
-         return Double.parseDouble(next());
-      }
+            for (Vertex v : adjacentVertices) {
+                if (v.adjacentVertices.contains(vertex)) {
+                    return true;
+                }
+            }
 
-      public int nextInt() {
-         return Integer.parseInt(next());
-      }
-
-      public long nextLong() {
-         return Long.parseLong(next());
-      }
-   }
+            return false;
+        }
+    }
 }

@@ -1,108 +1,166 @@
-import java.io.BufferedReader;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.StringTokenizer;
 
 public class EIUDFS1 {
-   static InputReader reader = new InputReader(System.in);
-   static StringBuilder sb = new StringBuilder();
+    static final FastScanner SCANNER = new FastScanner();
+    static final StringBuilder STRINGBUILDER = new StringBuilder();
 
-   public static void main(String[] args) {
-      int numberOfVertices = reader.nextInt();
-      int numberOfEdges = reader.nextInt();
+    public static void main(String[] args) throws IOException {
+        int nVertices = SCANNER.nextInt();
+        int nEdges = SCANNER.nextInt();
 
-      Vertex[] directedGraph = new Vertex[numberOfVertices];
-      for (int i = 0; i < numberOfVertices; i++) {
-         directedGraph[i] = new Vertex(i);
-      }
+        Vertex[] graph = createGraph(nVertices);
+        connectGraph(nEdges, graph);
 
-      for (int i = 0; i < numberOfEdges; i++) {
-         int fromVertex = reader.nextInt();
-         int toVertex = reader.nextInt();
+        DFS(graph[0]);
 
-         directedGraph[fromVertex].adjacentVertex.add(directedGraph[toVertex]);
-      }
+        System.out.println(STRINGBUILDER.toString());
+    }
 
-      depthFirstSearch(directedGraph[0]);
-      System.out.print(sb);
-   }
-
-   static void depthFirstSearch(Vertex v) {
-      v.visited = true;
-      v.sortAdjacentVertices();
-      sb.append(v.id).append(" ");
-      for (Vertex vertex: v.adjacentVertex) {
-         if (!vertex.visited) {
-            depthFirstSearch(vertex);
-         }
-      }
-   }
-
-
-   static class Vertex {
-      int id;
-      List<Vertex> adjacentVertex = new ArrayList<>();
-      boolean visited = false;
-
-      public Vertex(int id) {
-         this.id = id;
-      }
-
-      public void sortAdjacentVertices() {
-         adjacentVertex.sort((v1, v2) -> v1.id - v2.id);
-      }
-
-   }
-
-   static class InputReader {
-      StringTokenizer tokenizer;
-      BufferedReader reader;
-      String token;
-      String temp;
-
-      public InputReader(InputStream stream) {
-         tokenizer = null;
-         reader = new BufferedReader(new InputStreamReader(stream));
-      }
-
-      public InputReader(FileInputStream stream) {
-         tokenizer = null;
-         reader = new BufferedReader(new InputStreamReader(stream));
-      }
-
-      public String nextLine() throws IOException {
-         return reader.readLine();
-      }
-
-      public String next() {
-         while (tokenizer == null || !tokenizer.hasMoreTokens()) {
-            try {
-               if (temp != null) {
-                  tokenizer = new StringTokenizer(temp);
-                  temp = null;
-               } else {
-                  tokenizer = new StringTokenizer(reader.readLine());
-               }
-            } catch (IOException e) {
+    public static void DFS(Vertex current) {
+        current.visited = true;
+        current.sortNeighbours();
+        STRINGBUILDER.append(current.id).append(" ");
+        for (Vertex next : current.neighbours) {
+            if (!next.visited) {
+                DFS(next);
             }
-         }
-         return tokenizer.nextToken();
-      }
+        }
+    }
 
-      public double nextDouble() {
-         return Double.parseDouble(next());
-      }
+    public static Vertex[] createGraph(int nVertices) {
+        Vertex[] graph = new Vertex[nVertices];
 
-      public int nextInt() {
-         return Integer.parseInt(next());
-      }
+        for (int i = 0; i < graph.length; i++) {
+            graph[i] = new Vertex(i);
+        }
 
-      public long nextLong() {
-         return Long.parseLong(next());
-      }
-   }
+        return graph;
+    }
+
+    public static void connectGraph(int nEdges, Vertex[] graph) throws IOException {
+        for (int i = 0; i < nEdges; i++) {
+            Vertex u = graph[SCANNER.nextInt()];
+            Vertex v = graph[SCANNER.nextInt()];
+
+            u.connect(v);
+        }
+    }
+
+    static class Vertex {
+        int id;
+        boolean visited;
+        Vertex parent = null;
+        List<Vertex> neighbours = new ArrayList<>();
+
+        public Vertex(int id) {
+            this.id = id;
+        }
+
+        public void connect(Vertex vertex) {
+            neighbours.add(vertex);
+        }
+
+        public void sortNeighbours() {
+            neighbours.sort((v1, v2) -> Integer.compare(v1.id, v2.id));
+        }
+    }
+
+    static class FastScanner {
+        private static final int BUFFER_SIZE = 1 << 16;
+
+        private final InputStream in;
+        private final byte[] buffer = new byte[BUFFER_SIZE];
+
+        private int pointer = 0;
+        private int length = 0;
+
+        FastScanner() {
+            this(System.in);
+        }
+
+        FastScanner(InputStream in) {
+            this.in = in;
+        }
+
+        private int read() throws IOException {
+            if (pointer >= length) {
+                length = in.read(buffer);
+                pointer = 0;
+
+                if (length == -1) {
+                    return -1;
+                }
+            }
+
+            return buffer[pointer++];
+        }
+
+        int nextInt() throws IOException {
+            int c;
+
+            do {
+                c = read();
+            } while (c <= ' ' && c != -1);
+
+            int sign = 1;
+
+            if (c == '-') {
+                sign = -1;
+                c = read();
+            }
+
+            int value = 0;
+
+            while (c > ' ') {
+                value = value * 10 + (c - '0');
+                c = read();
+            }
+
+            return value * sign;
+        }
+
+        long nextLong() throws IOException {
+            int c;
+
+            do {
+                c = read();
+            } while (c <= ' ' && c != -1);
+
+            int sign = 1;
+
+            if (c == '-') {
+                sign = -1;
+                c = read();
+            }
+
+            long value = 0;
+
+            while (c > ' ') {
+                value = value * 10 + (c - '0');
+                c = read();
+            }
+
+            return sign == 1 ? value : -value;
+        }
+
+        String next() throws IOException {
+            int c;
+
+            do {
+                c = read();
+            } while (c <= ' ' && c != -1);
+
+            StringBuilder result = new StringBuilder();
+
+            while (c > ' ') {
+                result.append((char) c);
+                c = read();
+            }
+
+            return result.toString();
+        }
+    }
 }

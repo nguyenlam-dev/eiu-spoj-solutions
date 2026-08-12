@@ -1,103 +1,105 @@
-import java.io.BufferedReader;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.StringTokenizer;
+import java.io.*;
+import java.util.*;
 
-class EIPRF_Treasures {
+public class Find_A_Circuit {
    static InputReader reader = new InputReader(System.in);
    static StringBuilder sb = new StringBuilder();
 
-   public static void main(String[] args) {
+   public static void main(String[] args) throws Exception {
       int nVertices = reader.nextInt();
       int nEdges = reader.nextInt();
-
-      Vertex[] vertices = readGraph(nVertices);
+      Vertex[] vertices = createGraph(nVertices);
       connectEdges(nEdges, vertices);
 
-      Vertex root = vertices[0];
-      DFS(root);
+      for (Vertex v : vertices) {
+         if (v.state == 0) {
+            DFS(v);
+         }
+      }
 
       appendCycle();
-      printResult();
+      print();
    }
 
-   static Vertex[] readGraph(int numberOfVertices) {
+   static Vertex[] createGraph(int numberOfVertices) {
       Vertex[] graph = new Vertex[numberOfVertices];
       for (int i = 0; i < numberOfVertices; i++) {
-         graph[i] = new Vertex(i);
+         graph[i] = new Vertex(i + 1);
       }
       return graph;
    }
 
    static void connectEdges(int numberOfEdges, Vertex[] vertices) {
       for (int i = 0; i < numberOfEdges; i++) {
-         Vertex u = vertices[reader.nextInt()];
-         Vertex v = vertices[reader.nextInt()];
+         Vertex u = vertices[reader.nextInt() - 1];
+         Vertex v = vertices[reader.nextInt() - 1];
          u.connect(v);
+         v.connect(u);
       }
    }
 
    static List<Vertex> cyclePath = new ArrayList<>();
+   static boolean found = false;
 
-   static void DFS(Vertex current){
-      current.visited = true;
-      for (Vertex next : current.adjacentVertices) {
-         if (!next.visited) {
+   static void DFS(Vertex current) {
+      current.state = 1;
+      for (Vertex next : current.adjacentV) {
+         if (found)
+            return;
+         if (next.state == 0) {
             next.parent = current;
             DFS(next);
-         } else if (next.id == 0) {
-            List<Vertex> tempCycle = new ArrayList<>();
+         } else if (next.state == 1 && next != current.parent) {
+            found = true;
             Vertex tempV = current;
 
-            while(tempV != null) {
-               tempCycle.add(tempV);
+            while (tempV != next) {
+               cyclePath.add(tempV);
                tempV = tempV.parent;
             }
+            cyclePath.add(next);
 
-            if (tempCycle.size() >= 3) {
-               cyclePath = tempCycle;
-               break;
-            }
+            return;
          }
       }
+      current.state = 2;
    }
 
    static void appendCycle() {
-      for (int i = cyclePath.size() - 1; i >= 0; i--) {
-         Vertex v = cyclePath.get(i);
-         sb.append(v.toString());
+      if (found) {
+         for (int i = cyclePath.size() - 1; i >= 0; i--) {
+            sb.append(cyclePath.get(i).id).append(" ");
+         }
+      } else {
+         sb.append("-1");
       }
+
    }
 
-   static void printResult() {
+   static void print() {
       System.out.println(sb);
    }
 
    static class Vertex {
       int id;
-      boolean visited = false;
+      int state = 0;
       Vertex parent = null;
-      List<Vertex> adjacentVertices = new ArrayList<>();
+      List<Vertex> adjacentV = new ArrayList<>();
 
       public Vertex(int id) {
          this.id = id;
       }
 
-      public void connect(Vertex vertex) {
-         adjacentVertices.add(vertex);
-      }
-
-      @Override
-      public String toString() {
-         StringBuilder sBuilder = new StringBuilder();
-         sBuilder.append(id).append(" ");
-         return sBuilder.toString();
+      public void connect(Vertex v) {
+         adjacentV.add(v);
       }
    }
+
+   /*
+    * ======================================
+    * JUST READER, DON'T SEE BELOW.
+    * ======================================
+    */
 
    static class InputReader {
       StringTokenizer tokenizer;

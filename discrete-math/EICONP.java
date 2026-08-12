@@ -1,125 +1,78 @@
-import java.io.BufferedReader;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.StringTokenizer;
+import java.util.Scanner;
 
 public class EICONP {
-   static InputReader reader = new InputReader(System.in);
-   static StringBuilder sb = new StringBuilder();
+    static final Scanner SCANNER = new Scanner(System.in);
+    static final StringBuilder STRINGBUILDER = new StringBuilder();
 
-   public static void main(String[] args) {
-      int nVertices = reader.nextInt();
-      int nEdges = reader.nextInt();
+    public static void main(String[] args) {
+        int nVertices = SCANNER.nextInt();
+        int nEdges = SCANNER.nextInt();
 
-      Vertex[] unGraph = new Vertex[nVertices];
+        Vertex[] graph = createGraph(nVertices);
+        connectGraph(nEdges, graph);
 
-      for (int i = 0; i < nVertices; i++) {
-         unGraph[i] = new Vertex(i);
-      }
+        printNumberOfCC(graph);
+    }
 
-      for (int i = 0; i < nEdges; i++) {
-         Vertex u = unGraph[reader.nextInt()];
-         Vertex v = unGraph[reader.nextInt()];
-         u.connect(v);
-      }
+    public static Vertex[] createGraph(int nVertices) {
+        Vertex[] graph = new Vertex[nVertices];
 
+        for (int i = 0; i < graph.length; i++) {
+            graph[i] = new Vertex(i);
+        }
 
-      for (Vertex vertex : unGraph) {
-         if(!vertex.visited) {
-            int smallest = vertex.id;
+        return graph;
+    }
 
-            countVertices = 0;
-            countDegrees = 0;
-            depthFirstSearch(vertex);
-            int countEdges = countDegrees / 2;
-            sb.append(smallest).append(" ").append(countVertices).append(" ").append(countEdges).append("\n");
-         }
-      }
+    public static void connectGraph(int nEdges, Vertex[] graph) {
+        for (int i = 0; i < nEdges; i++) {
+            Vertex u = graph[SCANNER.nextInt()];
+            Vertex v = graph[SCANNER.nextInt()];
 
-      System.out.println(sb);
-   }
-   static int countVertices;
-   static int countDegrees;
-   static void depthFirstSearch(Vertex v) {
-      v.visited = true;
-      countVertices++;
-      countDegrees += v.adjacentVertices.size();
-      for (Vertex vertex : v.adjacentVertices) {
-         if (!vertex.visited) {
-            depthFirstSearch(vertex);
-         }
-      }
-   }
+            u.connect(v);
+            v.connect(u);
+        }
+    }
 
-   static class Vertex {
-      int id;
-      List<Vertex> adjacentVertices = new ArrayList<>();
-      boolean visited = false;
+    public static void printNumberOfCC(Vertex[] graph) {
+        System.out.print(calculateNumberOfCC(graph));
+    }
 
-      public Vertex(int id) {
-         this.id = id;
-      }
+    private static int calculateNumberOfCC(Vertex[] graph){
+        int count = 0;
 
-      public void connect(Vertex v) {
-         adjacentVertices.add(v);
-         v.adjacentVertices.add(this);
-      }
-
-      public void sortAdjacentVertices() {
-         adjacentVertices.sort((v1, v2) -> v1.id - v2.id);
-      }
-
-   }
-
-   static class InputReader {
-      StringTokenizer tokenizer;
-      BufferedReader reader;
-      String token;
-      String temp;
-
-      public InputReader(InputStream stream) {
-         tokenizer = null;
-         reader = new BufferedReader(new InputStreamReader(stream));
-      }
-
-      public InputReader(FileInputStream stream) {
-         tokenizer = null;
-         reader = new BufferedReader(new InputStreamReader(stream));
-      }
-
-      public String nextLine() throws IOException {
-         return reader.readLine();
-      }
-
-      public String next() {
-         while (tokenizer == null || !tokenizer.hasMoreTokens()) {
-            try {
-               if (temp != null) {
-                  tokenizer = new StringTokenizer(temp);
-                  temp = null;
-               } else {
-                  tokenizer = new StringTokenizer(reader.readLine());
-               }
-            } catch (IOException e) {
+        for (Vertex vertex : graph) {
+            if (!vertex.visited) {
+                DFS(vertex);
+                count++;
             }
-         }
-         return tokenizer.nextToken();
-      }
+        }
 
-      public double nextDouble() {
-         return Double.parseDouble(next());
-      }
+        return count;
+    }
 
-      public int nextInt() {
-         return Integer.parseInt(next());
-      }
+    public static void DFS(Vertex current) {
+        current.visited = true;
+        for (Vertex next : current.neighbours) {
+            if (!next.visited) {
+                DFS(next);
+            }
+        }
+    }
 
-      public long nextLong() {
-         return Long.parseLong(next());
-      }
-   }
+    static class Vertex {
+        int id;
+        boolean visited;
+        List<Vertex> neighbours = new ArrayList<>();
+
+        public Vertex(int id) {
+            this.id = id;
+        }
+
+        public void connect(Vertex vertex) {
+            neighbours.add(vertex);
+        }
+    }
 }

@@ -1,115 +1,87 @@
-import java.io.*;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Scanner;
 
-class EIUFOLTRE {
-    static InputReader reader = new InputReader(System.in);
-    static StringBuilder sb = new StringBuilder();
+public class EIFOLTRE {
+    static final Scanner SCANNER = new Scanner(System.in);
+    static final StringBuilder STRINGBUILDER = new StringBuilder();
 
     public static void main(String[] args) {
-        int nFolders = reader.nextInt();
+        int nVertices = SCANNER.nextInt();
+        Map<String, Vertex> graph = new HashMap<>();
 
-        Map<String, Folder> unMap = new HashMap<>();
+        connectGraph(nVertices - 1, graph);
 
-        for (int i = 0; i < nFolders - 1; i++) {
-            Folder firstFolder = unMap.computeIfAbsent(reader.next(), Folder::new);
-            Folder secondFolder = unMap.computeIfAbsent(reader.next(), Folder::new);
+        String nameOfPeak = SCANNER.next();
+        Vertex peak = graph.get(nameOfPeak);
 
-            firstFolder.addFolder(secondFolder);
-        }
+        DFS(peak, 0);
 
-        for (Folder folder : unMap.values()) {
-            folder.sortAdjacentFolders();
-        }
-
-        Folder root = unMap.get(reader.next());
-        depthFirstSearch(root);
-
-        System.out.print(sb);
+        System.out.println(STRINGBUILDER.toString());
     }
 
-    static void depthFirstSearch(Folder folder) {
-        folder.visited = true;
-        sb.append("-");
-        for (int i = 1; i < folder.level; i++) {
-            sb.append("---");
-        }
-        sb.append(folder.name).append("\n");
+    public static void connectGraph(int nEdges, Map<String, Vertex> graph) {
+        for (int i = 0; i < nEdges; i++) {
+            String name1 = SCANNER.next();
+            String name2 = SCANNER.next();
 
-        for (Folder child : folder.children) {
-            if (!child.visited) {
-                child.level = folder.level + 1;
-                depthFirstSearch(child);
+            addIfNotExists(name1, graph);
+            addIfNotExists(name2, graph);
+
+            connectTwoVertices(name1, name2, graph);
+        }
+    }
+
+    public static void connectTwoVertices(String name1, String name2, Map<String, Vertex> graph) {
+        Vertex v1 = graph.get(name1);
+        Vertex v2 = graph.get(name2);
+
+        v1.connect(v2);
+        v2.connect(v1);
+    }
+
+    public static void addIfNotExists(String name, Map<String, Vertex> graph) {
+        if (!graph.containsKey(name)) {
+            graph.put(name, new Vertex(name));
+        }
+    }
+
+    public static void DFS(Vertex current, int level) {
+        current.visited = true;
+        current.sortNeighbours();
+        appendBranch(level, current.name);
+        for (Vertex next : current.neighbours) {
+            if (!next.visited) {
+                DFS(next, level + 1);
             }
         }
     }
 
-    static class Folder {
-        String name;
-        int level = 1;
-        List<Folder> children = new ArrayList<>();
-        boolean visited = false;
+    public static void appendBranch(int level, String name) {
+        STRINGBUILDER.append("-");
+        for (int i = 0; i < level; i++) {
+            STRINGBUILDER.append("---");
+        }
+        STRINGBUILDER.append(name).append("\n");
+    }
 
-        public Folder(String name) {
+    static class Vertex {
+        String name;
+        boolean visited;
+        List<Vertex> neighbours = new ArrayList<>();
+
+        public Vertex(String name) {
             this.name = name;
         }
 
-        public void sortAdjacentFolders() {
-            children.sort((f1, f2) -> f1.name.compareToIgnoreCase(f2.name));
+        public void connect(Vertex vertex) {
+            neighbours.add(vertex);
         }
 
-        public void addFolder(Folder folder) {
-            if (!children.contains(folder)) {
-                children.add(folder);
-            }
-        }
-
-    }
-
-    static class InputReader {
-        StringTokenizer tokenizer;
-        BufferedReader reader;
-        String token;
-        String temp;
-
-        public InputReader(InputStream stream) {
-            tokenizer = null;
-            reader = new BufferedReader(new InputStreamReader(stream));
-        }
-
-        public InputReader(FileInputStream stream) {
-            tokenizer = null;
-            reader = new BufferedReader(new InputStreamReader(stream));
-        }
-
-        public String nextLine() throws IOException {
-            return reader.readLine();
-        }
-
-        public String next() {
-            while (tokenizer == null || !tokenizer.hasMoreTokens()) {
-                try {
-                    if (temp != null) {
-                        tokenizer = new StringTokenizer(temp);
-                        temp = null;
-                    } else {
-                        tokenizer = new StringTokenizer(reader.readLine());
-                    }
-                } catch (IOException e) {
-                }
-            }
-            return tokenizer.nextToken();
-        }
-
-        public double nextDouble() {
-            return Double.parseDouble(next());
-        }
-
-        public int nextInt() {
-            return Integer.parseInt(next());
-        }
-
-        public long nextLong() {
-            return Long.parseLong(next());
+        public void sortNeighbours() {
+            neighbours.sort((n1, n2) -> n1.name.compareToIgnoreCase(n2.name));
         }
     }
 }

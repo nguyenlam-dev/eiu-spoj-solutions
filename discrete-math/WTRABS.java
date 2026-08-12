@@ -1,205 +1,195 @@
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
+import java.io.*;
 
-class WTRABS {
-   public static void main(String[] args) {
-      int nVertices = reader.nextInt();
-      Vertex[] directedGraph = readGraph(nVertices);
-      connectEdges(nVertices - 1, directedGraph);
-      DFS(directedGraph[0]);
-      append(directedGraph);
-      print();
-   }
+public class WTRABS {
+    static final FastScanner SCANNER = new FastScanner();
+    static final StringBuilder STRINGBUILDER = new StringBuilder();
 
-   static Vertex[] readGraph(int nVertices) {
-      Vertex[] graph = new Vertex[nVertices];
-      for (int i = 0; i < nVertices; i++) {
-         graph[i] = new Vertex(i, reader.nextDouble());
-      }
-      return graph;
-   }
+    public static void main(String[] args) throws Exception {
+        int nVertices = SCANNER.nextInt();
+        int nEdges = nVertices - 1;
 
-   static void connectEdges(int nEdges, Vertex[] graph) {
-      for (int i = 0; i < nEdges; i++) {
-         Vertex u = graph[reader.nextInt()];
-         Vertex v = graph[reader.nextInt()];
-         v.connect(u);
-      }
-   }
+        Vertex[] graph = createGraph(nVertices);
+        connectGraph(nEdges, graph);
 
-   static void DFS(Vertex current) {
-      current.visited = true;
-      if (current.hasNoChildren()) {
-         return;
-      }
+        Vertex root = graph[0];
+        BFS(root);
 
-      double dividedWater = current.waterAmount / current.adjVertices.size();
-      current.waterAmount = 0;
-
-      for (Vertex next : current.adjVertices) {
-         if (!next.visited) {
-            next.waterAmount += dividedWater;
-            DFS(next);
-         }
-      }
-
-   }
-
-   static void append(Vertex[] graph) {
-      for (Vertex vertex : graph) {
-         if (vertex.waterAmount > 0) {
-            sb.append(vertex.toString());
-         }
-      }
-   }
-
-   static void print() {
-      System.out.println(sb);
-   }
-
-   static class Vertex {
-      int id;
-      double waterAmount;
-      boolean visited = false;
-      List<Vertex> adjVertices = new ArrayList<>();
-
-      public Vertex(int id, double waterAmount) {
-         this.id = id;
-         this.waterAmount = waterAmount;
-      }
-
-      void connect(Vertex v) {
-         adjVertices.add(v);
-      }
-
-      boolean hasNoChildren() {
-         return adjVertices.isEmpty();
-      }
-
-      @Override
-      public String toString() {
-         StringBuilder stringBuilder = new StringBuilder();
-         stringBuilder.append(id).append(" ").append(waterAmount).append("\n");
-         return stringBuilder.toString();
-      }
-
-   }
-
-   // Don't see below
-   static InputReader reader = new InputReader();
-   static StringBuilder sb = new StringBuilder();
-   static Random rd = new Random();
-
-   static class InputReader {
-      private int BUFFER_SIZE = 1 << 16;
-      private byte[] buffer = new byte[BUFFER_SIZE];
-      private int bufferPointer = 0, bytesRead = 0;
-      private InputStream rd;
-
-      public InputReader() {
-         this.rd = System.in;
-      }
-
-      private byte read() {
-         if (bufferPointer == bytesRead) {
-            bufferPointer = 0;
-            try {
-               bytesRead = rd.read(buffer, bufferPointer, BUFFER_SIZE);
-            } catch (IOException e) {
-               e.printStackTrace();
+        for (Vertex vertex : graph) {
+            if (vertex.waterAmount > 0) {
+                STRINGBUILDER.append(vertex.id).append(" ").append(vertex.waterAmount)
+                        .append("\n");
             }
-            if (bytesRead == -1) {
-               return -1;
+        }
+
+        System.out.println(STRINGBUILDER.toString());
+    }
+
+    public static void BFS(Vertex root) {
+        Queue<Vertex> vQueue = new ArrayDeque<>();
+        root.visited = true;
+        vQueue.add(root);
+
+        while (!vQueue.isEmpty()) {
+            Vertex current = vQueue.poll();
+            if (current.getNeighboursSize() > 0) {
+                current.pourWater();
             }
-         }
-         return buffer[bufferPointer++];
-      }
+            for (Vertex next : current.neighbours) {
+                if (!next.visited) {
+                    next.visited = true;
+                    vQueue.add(next);
+                }
+            }
+        }
+    }
 
-      public boolean hasNext() {
-         int c = read();
-         while (c <= ' ' && c != -1) {
-            c = read();
-         }
-         if (c == -1) {
-            return false;
-         }
-         bufferPointer--;
-         return true;
-      }
+    public static Vertex[] createGraph(int nVertices) throws IOException {
+        Vertex[] graph = new Vertex[nVertices];
 
-      public int nextInt() {
-         int number = 0;
-         int c = read();
-         while (c <= ' ') {
-            c = read();
-         }
-         boolean negative = (c == '-');
-         if (negative) {
-            c = read();
-         }
-         do {
-            number = number * 10 + (c - '0');
-            c = read();
-         } while (c >= '0' && c <= '9');
-         return negative ? -number : number;
-      }
+        for (int i = 0; i < graph.length; i++) {
+            graph[i] = new Vertex(i, SCANNER.nextDouble());
+        }
 
-      public long nextLong() {
-         long number = 0L;
-         int c = read();
-         while (c <= ' ') {
-            c = read();
-         }
-         boolean negative = (c == '-');
-         if (negative) {
-            c = read();
-         }
-         do {
-            number = number * 10 + (c - '0');
-            c = read();
-         } while (c >= '0' && c <= '9');
-         return negative ? -number : number;
-      }
+        return graph;
+    }
 
-      public String next() {
-         int c = read();
-         while (c <= ' ') {
-            c = read();
-         }
-         StringBuilder t = new StringBuilder();
-         do {
-            t.append((char) c);
-            c = read();
-         } while (c > ' ');
-         return t.toString();
-      }
+    public static void connectGraph(int nEdges, Vertex[] graph) throws IOException {
+        for (int i = 0; i < nEdges; i++) {
+            Vertex u = graph[SCANNER.nextInt()];
+            Vertex v = graph[SCANNER.nextInt()];
 
-      public String nextLine() {
-         int c = read();
-         while (c == '\n' || c == '\r') {
-            c = read();
-         }
-         StringBuilder t = new StringBuilder();
-         while (c != '\n' && c != '\r' && c != -1) {
-            t.append((char) c);
-            c = read();
-         }
-         return t.toString();
-      }
+            v.connect(u);
+        }
+    }
 
-      public double nextDouble() {
-         return Double.parseDouble(next());
-      }
+    static class Vertex {
+        int id;
+        boolean visited = false;
+        double waterAmount;
+        List<Vertex> neighbours = new ArrayList<>();
 
-      public char nextChar() {
-         int c = read();
-         while (c <= ' ') {
-            c = read();
-         }
-         return (char) c;
-      }
-   }
+        public Vertex(int id, double waterAmount) {
+            this.id = id;
+            this.waterAmount = waterAmount;
+        }
+
+        public void connect(Vertex vertex) {
+            neighbours.add(vertex);
+        }
+
+        public void pourWater() {
+            double dividedWater = waterAmount / getNeighboursSize();
+
+            for (Vertex neighbour : neighbours) {
+                neighbour.waterAmount += dividedWater;
+            }
+
+            waterAmount = 0;
+        }
+
+        public int getNeighboursSize() {
+            return neighbours.size();
+        }
+    }
+
+    static class FastScanner {
+        private static final int BUFFER_SIZE = 1 << 16;
+
+        private final InputStream in;
+        private final byte[] buffer = new byte[BUFFER_SIZE];
+
+        private int pointer = 0;
+        private int length = 0;
+
+        FastScanner() {
+            this(System.in);
+        }
+
+        FastScanner(InputStream in) {
+            this.in = in;
+        }
+
+        private int read() throws IOException {
+            if (pointer >= length) {
+                length = in.read(buffer);
+                pointer = 0;
+
+                if (length == -1) {
+                    return -1;
+                }
+            }
+
+            return buffer[pointer++];
+        }
+
+        int nextInt() throws IOException {
+            int c;
+
+            do {
+                c = read();
+            } while (c <= ' ' && c != -1);
+
+            int sign = 1;
+
+            if (c == '-') {
+                sign = -1;
+                c = read();
+            }
+
+            int value = 0;
+
+            while (c > ' ') {
+                value = value * 10 + (c - '0');
+                c = read();
+            }
+
+            return value * sign;
+        }
+
+        double nextDouble() throws IOException {
+            return Double.parseDouble(next());
+        }
+
+        long nextLong() throws IOException {
+            int c;
+
+            do {
+                c = read();
+            } while (c <= ' ' && c != -1);
+
+            int sign = 1;
+
+            if (c == '-') {
+                sign = -1;
+                c = read();
+            }
+
+            long value = 0;
+
+            while (c > ' ') {
+                value = value * 10 + (c - '0');
+                c = read();
+            }
+
+            return sign == 1 ? value : -value;
+        }
+
+        String next() throws IOException {
+            int c;
+
+            do {
+                c = read();
+            } while (c <= ' ' && c != -1);
+
+            StringBuilder result = new StringBuilder();
+
+            while (c > ' ') {
+                result.append((char) c);
+                c = read();
+            }
+
+            return result.toString();
+        }
+    }
 }

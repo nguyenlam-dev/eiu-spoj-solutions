@@ -1,122 +1,82 @@
-import java.io.*;
-import java.util.*;
-
-class EIFBF {
-   static int largestId;
-   static int nMen = 0;
-   static int nWomen = 0;
-   static List<Component> components = new ArrayList<>();
-
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Random;
+// Instead using findIndex(), I used Hashmap to find index of root O(1).
+class EITREORD_Ver2 {
    public static void main(String[] args) {
       int nVertices = reader.nextInt();
-      int nEdges = reader.nextInt();
-      Vertex[] unGraph = readGraph(nVertices);
-      connectEdges(nEdges, unGraph);
+      int[] preOrder = readPreorder(nVertices);
+      Map<Integer, Integer> inorderMap = readInorder(nVertices);
 
-      for (Vertex vertex : unGraph) {
-         if (!vertex.visited) {
-            largestId = vertex.id;
-            nMen = 0;
-            nWomen = 0;
-            DFS(vertex);
-            components.add(new Component(largestId, nMen, nWomen));
-         }
-      }
-      sortComponents();
-      appendComponents();
-      printResult();
+      Node root = buildTree(preOrder, inorderMap, 0, preOrder.length - 1);
+      appendPostOrder(root);
+      System.out.println(sb);
    }
 
-   static Vertex[] readGraph(int nVertices) {
-      Vertex[] graph = new Vertex[nVertices];
+   static int[] readPreorder(int nVertices) {
+      int[] graph = new int[nVertices];
       for (int i = 0; i < nVertices; i++) {
-         String gender = reader.next();
-         graph[i] = new Vertex(i + 1, gender);
+         graph[i] = reader.nextInt();
       }
       return graph;
    }
 
-   static void connectEdges(int nEdges, Vertex[] graph) {
-      for (int i = 0; i < nEdges; i++) {
-         Vertex u = graph[reader.nextInt() - 1];
-         Vertex v = graph[reader.nextInt() - 1];
-         if (!u.adjacentVertices.contains(v)) {
-            u.add(v);
-            v.add(u);
+   static Map<Integer, Integer> readInorder(int nVertices) {
+      Map<Integer, Integer> inorderMap = new HashMap<>();
+      for (int i = 0; i < nVertices; i++) {
+         inorderMap.put(reader.nextInt(), i);
+      }
+      return inorderMap;
+   }
+
+   static int findIndex(int[] inorder, int start, int end, int rootVal) {
+      for (int i = start; i <= end; i++) {
+         if (inorder[i] == rootVal) {
+            return i;
          }
       }
+      return -1;
    }
 
-   static void DFS(Vertex current) {
-      current.visited = true;
-      if (current.isMen()) {
-         nMen++;
-      } else {
-         nWomen++;
+   static int currentIndex = 0;
+   static Node buildTree(int[] preorder, Map<Integer, Integer> inorderMap, int start, int end) {
+       if (start > end) {
+         return null;
+       }
+
+       int rootVal = preorder[currentIndex++];
+       Node root = new Node(rootVal);
+
+       int rootIndex = inorderMap.get(rootVal);
+
+       root.left = buildTree(preorder, inorderMap, start, rootIndex - 1);
+       root.right = buildTree(preorder, inorderMap, rootIndex + 1, end);
+
+       return root;
+   }
+
+   static void appendPostOrder(Node node) {
+      if (node == null) {
+         return;
       }
-      largestId = Math.max(largestId, current.id);
-
-      for (Vertex next : current.adjacentVertices) {
-         if (!next.visited) {
-            DFS(next);
-         }
-      }
+      appendPostOrder(node.left);
+      appendPostOrder(node.right);
+      sb.append(node.id).append(" ");
    }
 
-   static void sortComponents() {
-      components.sort((c1, c2) -> Integer.compare(c1.represent, c2.represent));
-   }
-
-   static void appendComponents() {
-      for (Component component : components) {
-         component.append();
-      }
-   }
-
-   static void printResult() {
-      System.out.println(sb);
-   }
-
-   static class Vertex {
+   static class Node {
       int id;
-      boolean visited = false;
-      String gender;
-      List<Vertex> adjacentVertices = new ArrayList<>();
+      Node left = null;
+      Node right = null;
 
-      public Vertex(int id, String gender) {
+      public Node(int id) {
          this.id = id;
-         this.gender = gender;
-      }
-
-      public void add(Vertex vertex) {
-         adjacentVertices.add(vertex);
-      }
-
-      public boolean isMen() {
-         if (gender.equalsIgnoreCase("Nam")) {
-            return true;
-         }
-         return false;
       }
    }
 
-   static class Component {
-      int represent;
-      int numberOfMen = 0;
-      int numberOfWomen = 0;
-
-      public Component(int represent, int numberOfMen, int numberOfWomen) {
-         this.represent = represent;
-         this.numberOfMen = numberOfMen;
-         this.numberOfWomen = numberOfWomen;
-      }
-
-      public void append() {
-         sb.append(represent).append(" ").append(numberOfMen).append(" ").append(numberOfWomen).append("\n");
-      }
-   }
-
-   // Do not see below //
+   // Don't see below
    static InputReader reader = new InputReader();
    static StringBuilder sb = new StringBuilder();
    static Random rd = new Random();

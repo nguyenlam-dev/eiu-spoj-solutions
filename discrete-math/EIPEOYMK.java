@@ -1,177 +1,119 @@
-import java.io.BufferedReader;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
-import java.util.StringTokenizer;
+import java.util.Scanner;
 
 public class EIPEOYMK {
-   static InputReader reader = new InputReader(System.in);
-   static StringBuilder sb = new StringBuilder();
+    static final Scanner SCANNER = new Scanner(System.in);
+    static final StringBuilder STRINGBUILDER = new StringBuilder();
 
-   public static void main(String[] args) {
-      int numberOfVertices = reader.nextInt();
-      int numberOfEdges = reader.nextInt();
+    public static void main(String[] args) {
+        int nVertices = SCANNER.nextInt();
+        int nEdges = SCANNER.nextInt();
 
-      Vertex[] undirectedGraph = createGraph(numberOfVertices);
-      connectEdges(numberOfEdges, undirectedGraph);
+        Vertex[] graph = createGraph(nVertices);
+        connectGraph(nEdges, graph);
 
-      int root = reader.nextInt();
-      BFS(undirectedGraph, undirectedGraph[root]);
+        int rootId = SCANNER.nextInt();
+        Vertex root = graph[rootId];
+        BFS(root);
 
-      int numberOfQueries = reader.nextInt();
-      appendByQueries(numberOfQueries);
+        int nQueries = SCANNER.nextInt();
+        doQueries(nQueries);
 
-      printResult();
-   }
+        System.out.print(STRINGBUILDER);
+    }
 
-   static Vertex[] createGraph(int numberOfVertices) {
-      Vertex[] graph = new Vertex[numberOfVertices];
-      for (int i = 0; i < numberOfVertices; i++) {
-         graph[i] = new Vertex(i);
-      }
-      return graph;
-   }
+    public static Vertex[] createGraph(int nVertices) {
+        Vertex[] graph = new Vertex[nVertices];
 
-   static void connectEdges(int numberOfEdges, Vertex[] directedGraph) {
-      for (int i = 0; i < numberOfEdges; i++) {
-         addIfNotConnected(directedGraph);
-      }
-   }
+        for (int i = 0; i < graph.length; i++) {
+            graph[i] = new Vertex(i);
+        }
 
-   static void addIfNotConnected(Vertex[] directedGraph) {
-      int fromVertex = reader.nextInt();
-      int toVertex = reader.nextInt();
+        return graph;
+    }
 
-      Vertex vertexStart = directedGraph[fromVertex];
-      Vertex vertexEnd = directedGraph[toVertex];
+    public static void connectGraph(int nEdges, Vertex[] graph) {
+        for (int i = 0; i < nEdges; i++) {
+            Vertex u = graph[SCANNER.nextInt()];
+            Vertex v = graph[SCANNER.nextInt()];
 
-      if (!vertexStart.adjacentVertices.contains(vertexEnd)) {
-         vertexStart.addAdjacentVertex(vertexEnd);
-         vertexEnd.addAdjacentVertex(vertexStart);
-      }
-   }
+            u.connect(v);
+            v.connect(u);
+        }
+    }
 
-   static Map<Integer, List<Vertex>> levelMap = new HashMap<>();
+    public static void doQueries(int nQueries) {
+        for (int i = 0; i < nQueries; i++) {
+            appendByQuery(SCANNER.nextInt());
+        }
+    }
 
-   static void BFS(Vertex[] graph, Vertex startVertex) {
-      Queue<Vertex> vertices = new ArrayDeque<>();
-      startVertex.visited = true;
-      startVertex.distance = 0;
-      vertices.add(startVertex);
+    static Map<Integer, List<Vertex>> levelToFriends = new HashMap<>();
 
-      List<Vertex> level0 = new ArrayList<>();
-      level0.add(startVertex);
+    public static void BFS(Vertex root) {
+        Queue<Vertex> vQueue = new ArrayDeque<>();
+        root.visited = true;
+        root.level = 0;
+        vQueue.add(root);
 
-      levelMap.put(0, level0);
+        while (!vQueue.isEmpty()) {
+            Vertex current = vQueue.poll();
+            addFriendIntoMap(current.level, current);
 
-      while (!vertices.isEmpty()) {
-         Vertex currentVertex = vertices.poll();
-         for (Vertex vertex : currentVertex.adjacentVertices) {
-            if (!vertex.visited) {
-               vertex.visited = true;
-               vertex.distance = currentVertex.distance + 1;
-               vertices.add(vertex);
-
-               List<Vertex> inLevelVertices = levelMap.computeIfAbsent(vertex.distance, ArrayList::new);
-               inLevelVertices.add(vertex);
+            for (Vertex next : current.neighbours) {
+                if (!next.visited) {
+                    next.visited = true;
+                    next.level = current.level + 1;
+                    vQueue.add(next);
+                }
             }
-         }
-      }
-   }
+        }
+    }
 
-   static void appendByQueries(int numberOfQueries) {
-      for (int i = 0; i < numberOfQueries; i++) {
-         int kLevel = reader.nextInt();
+    public static void addFriendIntoMap(int level, Vertex friend) {
+        List<Vertex> friends = levelToFriends.getOrDefault(level, new ArrayList<>());
+        friends.add(friend);
+        levelToFriends.put(level, friends);
+    }
 
-         List<Vertex> vertices = levelMap.get(kLevel);
+    public static void appendByQuery(int level) {
+        List<Vertex> friends = levelToFriends.get(level);
 
-         if (vertices == null) {
-            sb.append(-1);
-         } else {
-            vertices.sort((v1, v2) -> Integer.compare(v1.id, v2.id));
-            for (Vertex vertex : vertices) {
-               sb.append(vertex.id).append(" ");
+        if (friends == null || friends.isEmpty()) {
+            STRINGBUILDER.append(-1);
+        } else {
+            sortFriends(friends);
+            for (Vertex friend : friends) {
+                STRINGBUILDER.append(friend.id).append(" ");
             }
-         }
-         sb.append("\n");
-      }
-   }
+        }
 
-   static void printResult() {
-      System.out.println(sb);
-   }
+        STRINGBUILDER.append("\n");
+    }
 
-   static class Vertex {
-      int id;
-      boolean visited = false;
-      int distance = Integer.MAX_VALUE;
-      List<Vertex> adjacentVertices = new ArrayList<>();
+    public static void sortFriends(List<Vertex> friends) {
+        friends.sort(Comparator.comparingInt((Vertex v) -> v.id));
+    }
 
-      public Vertex(int id) {
-         this.id = id;
-      }
+    static class Vertex {
+        int id;
+        boolean visited;
+        int level;
+        List<Vertex> neighbours = new ArrayList<>();
 
-      public void addAdjacentVertex(Vertex vertex) {
-         adjacentVertices.add(vertex);
-      }
+        public Vertex(int id) {
+            this.id = id;
+        }
 
-      public void sortAdjacentVertices() {
-         adjacentVertices.sort((v1, v2) -> v1.id - v2.id);
-      }
-   }
+        public void connect(Vertex vertex) {
+            neighbours.add(vertex);
+        }
 
-   static class InputReader {
-      StringTokenizer tokenizer;
-      BufferedReader reader;
-      String token;
-      String temp;
-
-      public InputReader(InputStream stream) {
-         tokenizer = null;
-         reader = new BufferedReader(new InputStreamReader(stream));
-      }
-
-      public InputReader(FileInputStream stream) {
-         tokenizer = null;
-         reader = new BufferedReader(new InputStreamReader(stream));
-      }
-
-      public String nextLine() throws IOException {
-         return reader.readLine();
-      }
-
-      public String next() {
-         while (tokenizer == null || !tokenizer.hasMoreTokens()) {
-            try {
-               if (temp != null) {
-                  tokenizer = new StringTokenizer(temp);
-                  temp = null;
-               } else {
-                  tokenizer = new StringTokenizer(reader.readLine());
-               }
-            } catch (IOException e) {
-            }
-         }
-         return tokenizer.nextToken();
-      }
-
-      public double nextDouble() {
-         return Double.parseDouble(next());
-      }
-
-      public int nextInt() {
-         return Integer.parseInt(next());
-      }
-
-      public long nextLong() {
-         return Long.parseLong(next());
-      }
-   }
+    }
 }

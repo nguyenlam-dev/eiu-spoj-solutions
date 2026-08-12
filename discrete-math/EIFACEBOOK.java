@@ -1,106 +1,81 @@
-import java.io.BufferedReader;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.StringTokenizer;
+import java.util.Scanner;
 
 public class EIFACEBOOK {
-   static InputReader reader = new InputReader(System.in);
-   static StringBuilder sb = new StringBuilder();
+    static Scanner reader = new Scanner(System.in);
 
-   public static void main(String[] args) {
-      int numberOfPeople = reader.nextInt();
-      int numberOfRelationships = reader.nextInt();
-      Person[] graph = new Person[numberOfPeople + 1];
+    public static void main(String[] args) {
+        int nVertices = reader.nextInt();
+        int nEdges = reader.nextInt();
 
-      for (int i = 1; i <= numberOfPeople; i++) {
-         String gender = reader.next();
-         graph[i] = new Person(i, gender);
-      }
+        Vertex[] graph = createGraph(nVertices);
+        connectGraph(nEdges, graph);
 
-      for (int i = 0; i < numberOfRelationships; i++) {
-         int fromPerson = reader.nextInt();
-         int toPerson = reader.nextInt();
+        printOppositeGenders(graph);
+    }
 
-         if (!graph[fromPerson].adjacentVertex.contains(graph[toPerson])) {
-            graph[fromPerson].adjacentVertex.add(graph[toPerson]);
-            graph[toPerson].adjacentVertex.add(graph[fromPerson]);
-         }
-      }
+    public static Vertex[] createGraph(int nVertices) {
+        Vertex[] graph = new Vertex[nVertices + 1];
 
-      for (int i = 1; i <= numberOfPeople; i++) {
-         int countOppositeGender = 0;
-         for (Person person : graph[i].adjacentVertex) {
-            if (!graph[i].gender.equals(person.gender)) {
-               countOppositeGender += 1;
+        for (int i = 1; i < graph.length; i++) {
+            String gender = reader.next();
+            graph[i] = new Vertex(i, gender);
+        }
+
+        return graph;
+    }
+
+    public static void connectGraph(int nEdges, Vertex[] graph) {
+        for (int i = 0; i < nEdges; i++) {
+            Vertex u = graph[reader.nextInt()];
+            Vertex v = graph[reader.nextInt()];
+
+            if (!u.hasNeighbour(v)) {
+                u.connect(v);
+                v.connect(u);
             }
-         }
-         sb.append(countOppositeGender).append(" ");
-      }
+        }
+    }
 
-      System.out.println(sb);
-   }
+    public static void printOppositeGenders(Vertex[] graph) {
+        for (int i = 1; i < graph.length; i++) {
+            Vertex vertex = graph[i];
+            System.out.print(vertex.getOppositeGenderCounter() + " ");
+        }
+    }
 
-   static class Person {
-      int id;
-      String gender;
-      List<Person> adjacentVertex = new ArrayList<>();
+    static class Vertex {
+        int id;
+        int oppositeGenderCounter;
+        String gender;
 
-      public Person(int id, String gender) {
-         this.id = id;
-         this.gender = gender;
-      }
+        List<Vertex> neighbours = new ArrayList<>();
 
-   }
+        public Vertex(int id, String gender) {
+            this.id = id;
+            this.gender = gender;
+            oppositeGenderCounter = 0;
+        }
 
-   static class InputReader {
-      StringTokenizer tokenizer;
-      BufferedReader reader;
-      String token;
-      String temp;
+        public int getOppositeGenderCounter() {
+            return oppositeGenderCounter;
+        }
 
-      public InputReader(InputStream stream) {
-         tokenizer = null;
-         reader = new BufferedReader(new InputStreamReader(stream));
-      }
+        public boolean hasNeighbour(Vertex neighbour) {
+            return neighbours.contains(neighbour);
+        }
 
-      public InputReader(FileInputStream stream) {
-         tokenizer = null;
-         reader = new BufferedReader(new InputStreamReader(stream));
-      }
-
-      public String nextLine() throws IOException {
-         return reader.readLine();
-      }
-
-      public String next() {
-         while (tokenizer == null || !tokenizer.hasMoreTokens()) {
-            try {
-               if (temp != null) {
-                  tokenizer = new StringTokenizer(temp);
-                  temp = null;
-               } else {
-                  tokenizer = new StringTokenizer(reader.readLine());
-               }
-            } catch (IOException e) {
+        public void connect(Vertex neighbour) {
+            neighbours.add(neighbour);
+            if (!isSameGender(neighbour)) {
+                oppositeGenderCounter++;
             }
-         }
-         return tokenizer.nextToken();
-      }
+        }
 
-      public double nextDouble() {
-         return Double.parseDouble(next());
-      }
+        private boolean isSameGender(Vertex neighbour) {
+            return gender.equals(neighbour.gender);
+        }
 
-      public int nextInt() {
-         return Integer.parseInt(next());
-      }
-
-      public long nextLong() {
-         return Long.parseLong(next());
-      }
-   }
+    }
 }

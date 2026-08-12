@@ -1,191 +1,178 @@
-import java.io.*;
 import java.util.*;
+import java.io.*;
 
-class EIMULEMA {
-   public static void main(String[] args) {
-      int nVertices = reader.nextInt();
-      Vertex[] graph = readGraph(nVertices);
-      connectEdges(nVertices - 1, graph);
-      DFS(graph[0]);
-      append(graph);
-      print();
-   }
+public class EIMULEMA {
+    static final FastScanner SCANNER = new FastScanner();
+    static final StringBuilder STRINGBUILDER = new StringBuilder();
 
-   static Vertex[] readGraph(int nVertices) {
-      Vertex[] graph = new Vertex[nVertices];
-      for (int i = 0; i < graph.length; i++) {
-         graph[i] = new Vertex(i, reader.nextInt());
-      }
-      return graph;
-   }
+    public static void main(String[] args) throws Exception {
+        int nNodes = SCANNER.nextInt();
+        int nEdges = nNodes - 1;
 
-   static void connectEdges(int nEdges, Vertex[] graph) {
-      for (int i = 0; i < nEdges; i++) {
-         Vertex u = graph[reader.nextInt()];
-         Vertex v = graph[reader.nextInt()];
-         u.connect(v);
-      }
-   }
+        Node[] graph = createGraph(nNodes);
+        connectGraph(nEdges, graph);
 
-   static void DFS(Vertex current) {
-      current.visited = true;
-      for (Vertex child : current.adjVertices) {
-         DFS(child);
-         current.commission += child.commission / 2; // Take 1/2 commision of child
-      }
-      current.commission += current.revenue * 0.15;
-   }
+        Node root = graph[0];
+        DFS(root);
 
-   static void append(Vertex[] vertices) {
-      for (Vertex vertex : vertices) {
-         sb.append(vertex.toString());
-      }
-   }
+        for (Node node : graph) {
+            appendNode(node.id, node.commission);
+        }
 
-   static void print() {
-      System.out.println(sb);
-   }
+        System.out.print(STRINGBUILDER.toString());
+    }
 
-   static class Vertex {
-      int id;
-      int revenue;
-      int commission;
-      boolean visited = false;
-      List<Vertex> adjVertices = new ArrayList<>();
+    public static long DFS(Node current) {
+        current.visited = true;
+        current.commission = (long) Math.floor(current.revenue * 0.15);
 
-      public Vertex(int id, int revenue) {
-         this.id = id;
-         this.revenue = revenue;
-      }
+        // Because this is a tree, so no worry about loop -> no need to check visited
+        for (Node next : current.neighbours) {
+            current.commission += DFS(next) / 2;
+        }
 
-      public void connect(Vertex v) {
-         adjVertices.add(v);
-      }
+        return current.commission;
+    }
 
-      public boolean hasChildren() {
-         return adjVertices.size() != 0;
-      }
+    public static Node[] createGraph(int nVertices) throws IOException {
+        Node[] graph = new Node[nVertices];
 
-      @Override
-      public String toString() {
-         StringBuilder stringBuilder = new StringBuilder();
-         stringBuilder.append(id).append(" ").append(commission).append("\n");
-         return stringBuilder.toString();
-      }
-   }
+        for (int i = 0; i < graph.length; i++) {
+            graph[i] = new Node(i, SCANNER.nextDouble());
+        }
 
-   // Don't see below
-   static InputReader reader = new InputReader();
-   static StringBuilder sb = new StringBuilder();
-   static Random rd = new Random();
+        return graph;
+    }
 
-   static class InputReader {
-      private int BUFFER_SIZE = 1 << 16;
-      private byte[] buffer = new byte[BUFFER_SIZE];
-      private int bufferPointer = 0, bytesRead = 0;
-      private InputStream rd;
+    public static void connectGraph(int nEdges, Node[] graph) throws IOException {
+        for (int i = 0; i < nEdges; i++) {
+            Node u = graph[SCANNER.nextInt()];
+            Node v = graph[SCANNER.nextInt()];
 
-      public InputReader() {
-         this.rd = System.in;
-      }
+            u.connect(v);
+        }
+    }
 
-      private byte read() {
-         if (bufferPointer == bytesRead) {
-            bufferPointer = 0;
-            try {
-               bytesRead = rd.read(buffer, bufferPointer, BUFFER_SIZE);
-            } catch (IOException e) {
-               e.printStackTrace();
+    public static void appendNode(int id, long commission) {
+        STRINGBUILDER.append(id).append(" ").append(commission).append("\n");
+    }
+
+    static class Node {
+        int id;
+        boolean visited = false;
+
+        double revenue;
+        long commission;
+
+        List<Node> neighbours = new ArrayList<>();
+
+        public Node(int id, double revenue) {
+            this.id = id;
+            this.revenue = revenue;
+        }
+
+        public void connect(Node node) {
+            neighbours.add(node);
+        }
+    }
+
+    static class FastScanner {
+        private static final int BUFFER_SIZE = 1 << 16;
+
+        private final InputStream in;
+        private final byte[] buffer = new byte[BUFFER_SIZE];
+
+        private int pointer = 0;
+        private int length = 0;
+
+        FastScanner() {
+            this(System.in);
+        }
+
+        FastScanner(InputStream in) {
+            this.in = in;
+        }
+
+        private int read() throws IOException {
+            if (pointer >= length) {
+                length = in.read(buffer);
+                pointer = 0;
+
+                if (length == -1) {
+                    return -1;
+                }
             }
-            if (bytesRead == -1) {
-               return -1;
+
+            return buffer[pointer++];
+        }
+
+        int nextInt() throws IOException {
+            int c;
+
+            do {
+                c = read();
+            } while (c <= ' ' && c != -1);
+
+            int sign = 1;
+
+            if (c == '-') {
+                sign = -1;
+                c = read();
             }
-         }
-         return buffer[bufferPointer++];
-      }
 
-      public boolean hasNext() {
-         int c = read();
-         while (c <= ' ' && c != -1) {
-            c = read();
-         }
-         if (c == -1) {
-            return false;
-         }
-         bufferPointer--;
-         return true;
-      }
+            int value = 0;
 
-      public int nextInt() {
-         int number = 0;
-         int c = read();
-         while (c <= ' ') {
-            c = read();
-         }
-         boolean negative = (c == '-');
-         if (negative) {
-            c = read();
-         }
-         do {
-            number = number * 10 + (c - '0');
-            c = read();
-         } while (c >= '0' && c <= '9');
-         return negative ? -number : number;
-      }
+            while (c > ' ') {
+                value = value * 10 + (c - '0');
+                c = read();
+            }
 
-      public long nextLong() {
-         long number = 0L;
-         int c = read();
-         while (c <= ' ') {
-            c = read();
-         }
-         boolean negative = (c == '-');
-         if (negative) {
-            c = read();
-         }
-         do {
-            number = number * 10 + (c - '0');
-            c = read();
-         } while (c >= '0' && c <= '9');
-         return negative ? -number : number;
-      }
+            return value * sign;
+        }
 
-      public String next() {
-         int c = read();
-         while (c <= ' ') {
-            c = read();
-         }
-         StringBuilder t = new StringBuilder();
-         do {
-            t.append((char) c);
-            c = read();
-         } while (c > ' ');
-         return t.toString();
-      }
+        long nextLong() throws IOException {
+            int c;
 
-      public String nextLine() {
-         int c = read();
-         while (c == '\n' || c == '\r') {
-            c = read();
-         }
-         StringBuilder t = new StringBuilder();
-         while (c != '\n' && c != '\r' && c != -1) {
-            t.append((char) c);
-            c = read();
-         }
-         return t.toString();
-      }
+            do {
+                c = read();
+            } while (c <= ' ' && c != -1);
 
-      public double nextDouble() {
-         return Double.parseDouble(next());
-      }
+            int sign = 1;
 
-      public char nextChar() {
-         int c = read();
-         while (c <= ' ') {
-            c = read();
-         }
-         return (char) c;
-      }
-   }
+            if (c == '-') {
+                sign = -1;
+                c = read();
+            }
+
+            long value = 0;
+
+            while (c > ' ') {
+                value = value * 10 + (c - '0');
+                c = read();
+            }
+
+            return sign == 1 ? value : -value;
+        }
+
+        String next() throws IOException {
+            int c;
+
+            do {
+                c = read();
+            } while (c <= ' ' && c != -1);
+
+            StringBuilder result = new StringBuilder();
+
+            while (c > ' ') {
+                result.append((char) c);
+                c = read();
+            }
+
+            return result.toString();
+        }
+
+        double nextDouble() throws IOException {
+            return Double.parseDouble(next());
+        }
+    }
 }

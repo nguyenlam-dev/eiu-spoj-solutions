@@ -1,94 +1,62 @@
-import java.io.BufferedReader;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.StringTokenizer;
+import java.util.Scanner;
 
 public class EIUDEG {
-   static InputReader reader = new InputReader(System.in);
-   static StringBuilder sb = new StringBuilder();
+    static Scanner reader = new Scanner(System.in);
 
-   public static void main(String[] args) {
-      int numberOfVertices = reader.nextInt();
-      int numberOfEdges = reader.nextInt();
-      Vertex[] graph = new Vertex[numberOfVertices + 1];
+    public static void main(String[] args) {
+        int nVertices = reader.nextInt();
+        int nEdges = reader.nextInt();
 
-      for (int i = 1; i <= numberOfVertices; i++) {
-         graph[i] = new Vertex(i);
-      }
+        Vertex[] graph = createGraph(nVertices);
+        connectGraph(nEdges, graph);
 
-      for (int i = 0; i < numberOfEdges; i++) {
-         int fromVertex = reader.nextInt();
-         int toVertex = reader.nextInt();
+        getDegrees(graph);
+    }
 
-         graph[fromVertex].adjacentVertex.add(graph[toVertex]);
-         graph[toVertex].adjacentVertex.add(graph[fromVertex]);
-      }
+    public static Vertex[] createGraph(int nVertices) {
+        Vertex[] graph = new Vertex[nVertices + 1];
 
-      for (int i = 1; i <= numberOfVertices; i++) {
-         sb.append(graph[i].adjacentVertex.size() + " ");
-      }
+        for (int i = 1; i < graph.length; i++) {
+            graph[i] = new Vertex(i);
+        }
 
-      System.out.println(sb);
-   }
+        return graph;
+    }
 
-   static class Vertex {
-      int id;
-      List<Vertex> adjacentVertex = new ArrayList<>();
+    public static void connectGraph(int nEdges, Vertex[] graph) {
+        for (int i = 0; i < nEdges; i++) {
+            Vertex u = graph[reader.nextInt()];
+            Vertex v = graph[reader.nextInt()];
 
-      public Vertex(int id) {
-         this.id = id;
-      }
-   }
+            v.connect(u);
+            u.connect(v);
+        }
+    }
 
-   static class InputReader {
-      StringTokenizer tokenizer;
-      BufferedReader reader;
-      String token;
-      String temp;
+    public static void getDegrees(Vertex[] graph) {
+        for (int i = 1; i < graph.length; i++) {
+            Vertex vertex = graph[i];
+            System.out.print(vertex.getDegree() + " ");
+        }
+    }
 
-      public InputReader(InputStream stream) {
-         tokenizer = null;
-         reader = new BufferedReader(new InputStreamReader(stream));
-      }
 
-      public InputReader(FileInputStream stream) {
-         tokenizer = null;
-         reader = new BufferedReader(new InputStreamReader(stream));
-      }
+    static class Vertex {
+        int id;
+        List<Vertex> adjacentVertices = new ArrayList<>();
 
-      public String nextLine() throws IOException {
-         return reader.readLine();
-      }
+        public Vertex(int id) {
+            this.id = id;
+        }
 
-      public String next() {
-         while (tokenizer == null || !tokenizer.hasMoreTokens()) {
-            try {
-               if (temp != null) {
-                  tokenizer = new StringTokenizer(temp);
-                  temp = null;
-               } else {
-                  tokenizer = new StringTokenizer(reader.readLine());
-               }
-            } catch (IOException e) {
-            }
-         }
-         return tokenizer.nextToken();
-      }
+        public void connect(Vertex vertex) {
+            adjacentVertices.add(vertex);
+        }
 
-      public double nextDouble() {
-         return Double.parseDouble(next());
-      }
-
-      public int nextInt() {
-         return Integer.parseInt(next());
-      }
-
-      public long nextLong() {
-         return Long.parseLong(next());
-      }
-   }
+        public int getDegree() {
+            return adjacentVertices.size();
+        }
+    }
 }

@@ -1,183 +1,222 @@
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Random;
-//Note: findIndex() is O(n), buildTree will be O(n^2).
-class EITREORD {
-   public static void main(String[] args) {
-      int nVertices = reader.nextInt();
-      int[] preOrder = readGraph(nVertices);
-      int[] inOrder = readGraph(nVertices);
+import java.io.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 
-      Node root = buildTree(preOrder, inOrder, 0, preOrder.length - 1);
-      appendPostOrder(root);
-      System.out.println(sb);
-   }
+public class EITREORD {
+    static final FastScanner SCANNER = new FastScanner();
+    static final StringBuilder STRINGBUILDER = new StringBuilder();
 
-   static int[] readGraph(int nVertices) {
-      int[] graph = new int[nVertices];
-      for (int i = 0; i < nVertices; i++) {
-         graph[i] = reader.nextInt();
-      }
-      return graph;
-   }
+    public static void main(String[] args) throws Exception {
+        int nVertices = SCANNER.nextInt();
 
-   static int findIndex(int[] inorder, int start, int end, int rootVal) {
-      for (int i = start; i <= end; i++) {
-         if (inorder[i] == rootVal) {
-            return i;
-         }
-      }
-      return -1;
-   }
+        // ROOT - LEFT - RIGHT
+        int[] preOrder = inputGraph(nVertices);
 
-   static int currentIndex = 0;
-   static Node buildTree(int[] preorder, int[] inorder, int start, int end) {
-       if (start > end) {
-         return null;
-       }
+        // LEFT - ROOT - RIGHT
+        int[] inOrder = inputGraph(nVertices);
 
-       int rootVal = preorder[currentIndex++];
-       Node root = new Node(rootVal);
+        // Build Tree
+        Node root = buildTree(preOrder, inOrder);
 
-       int rootIndex = findIndex(inorder, start, end, rootVal);
+        // Post Order Traversal after establishing tree
+        List<Node> postOrder = new ArrayList<>();
+        postOrderTraversal(root, postOrder);
 
-       root.left = buildTree(preorder, inorder, start, rootIndex - 1);
-       root.right = buildTree(preorder, inorder, rootIndex + 1, end);
+        appendPO(postOrder);
+        System.out.print(STRINGBUILDER.toString());
+    }
 
-       return root;
-   }
+    static void appendPO(List<Node> postOrder) {
+        for (Node node : postOrder) {
+            STRINGBUILDER.append(node.val).append(" ");
+        }
+    }
 
-   static void appendPostOrder(Node node) {
-      if (node == null) {
-         return;
-      }
-      appendPostOrder(node.left);
-      appendPostOrder(node.right);
-      sb.append(node.id).append(" ");
-   }
+    public static Node buildTree(int[] preOrder, int[] inOrder) {
+        /*
+         * Why use int[]?
+         *
+         * Java is always pass-by-value.
+         *
+         * If we use int, each recursive call receives a copy of the primitive value,
+         * so changing it does not affect other recursive calls.
+         *
+         * If we use int[], each recursive call receives a copy of the reference,
+         * but all references point to the same array object in heap memory.
+         * Therefore, changing preIndex[0] is visible to all recursive calls.
+         *
+         * In short:
+         * int -> each call has its own copied value.
+         * int[] -> all calls can modify the same array object.
+         *
+         * For more information:
+         * https://shareprogramming.net/co-che-pass-by-value-va-pass-by-reference-trong-
+         * java/
+         *
+         * Another approach: global variable
+         */
+        int[] preIndex = { 0 };
 
-   static class Node {
-      int id;
-      Node left = null;
-      Node right = null;
+        HashMap<Integer, Integer> inOrderIndex = new HashMap<>();
 
-      public Node(int id) {
-         this.id = id;
-      }
-   }
+        for (int i = 0; i < inOrder.length; i++) {
+            inOrderIndex.put(inOrder[i], i);
+        }
 
-   // Don't see below
-   static InputReader reader = new InputReader();
-   static StringBuilder sb = new StringBuilder();
-   static Random rd = new Random();
+        Node root = buildTreeRecur(inOrder, preOrder, preIndex, 0, preOrder.length - 1, inOrderIndex);
+        return root;
+    }
 
-   static class InputReader {
-      private int BUFFER_SIZE = 1 << 16;
-      private byte[] buffer = new byte[BUFFER_SIZE];
-      private int bufferPointer = 0, bytesRead = 0;
-      private InputStream rd;
+    public static Node buildTreeRecur(int[] inOrder, int[] preOrder, int[] preIndex, int left, int right, HashMap<Integer, Integer> inOrderIndex) {
+        // If array is empty, return null
+        if (left > right) {
+            return null;
+        }
 
-      public InputReader() {
-         this.rd = System.in;
-      }
+        // Assign root value, then increment to know the next root in preorder
+        int rootVal = preOrder[preIndex[0]];
+        preIndex[0]++;
 
-      private byte read() {
-         if (bufferPointer == bytesRead) {
-            bufferPointer = 0;
-            try {
-               bytesRead = rd.read(buffer, bufferPointer, BUFFER_SIZE);
-            } catch (IOException e) {
-               e.printStackTrace();
+        Node root = new Node(rootVal);
+
+        // Index of root in inorder to create the left and right subtree
+        int index = inOrderIndex.get(rootVal);
+
+        // Recursively create the left and right subtree
+        root.left = buildTreeRecur(inOrder, preOrder, preIndex, left, index - 1, inOrderIndex);
+        root.right = buildTreeRecur(inOrder, preOrder, preIndex, index + 1, right, inOrderIndex);
+
+        return root;
+    }
+
+    public static void postOrderTraversal(Node node, List<Node> postOrder) {
+        if (node == null) {
+            return;
+        }
+
+        // Traverse left subtree
+        postOrderTraversal(node.left, postOrder);
+
+        // Traverse right subtree
+        postOrderTraversal(node.right, postOrder);
+
+        postOrder.add(node);
+    }
+
+    public static int[] inputGraph(int nVertices) throws IOException {
+        int[] order = new int[nVertices];
+        for (int i = 0; i < order.length; i++) {
+            order[i] = SCANNER.nextInt();
+        }
+        return order;
+    }
+
+    static class Node {
+        int val;
+        Node left, right;
+
+        public Node(int id) {
+            this.val = id;
+            left = null;
+            right = null;
+        }
+
+    }
+
+    static class FastScanner {
+        private static final int BUFFER_SIZE = 1 << 16;
+
+        private final InputStream in;
+        private final byte[] buffer = new byte[BUFFER_SIZE];
+
+        private int pointer = 0;
+        private int length = 0;
+
+        FastScanner() {
+            this(System.in);
+        }
+
+        FastScanner(InputStream in) {
+            this.in = in;
+        }
+
+        private int read() throws IOException {
+            if (pointer >= length) {
+                length = in.read(buffer);
+                pointer = 0;
+
+                if (length == -1) {
+                    return -1;
+                }
             }
-            if (bytesRead == -1) {
-               return -1;
+
+            return buffer[pointer++];
+        }
+
+        int nextInt() throws IOException {
+            int c;
+
+            do {
+                c = read();
+            } while (c <= ' ' && c != -1);
+
+            int sign = 1;
+
+            if (c == '-') {
+                sign = -1;
+                c = read();
             }
-         }
-         return buffer[bufferPointer++];
-      }
 
-      public boolean hasNext() {
-         int c = read();
-         while (c <= ' ' && c != -1) {
-            c = read();
-         }
-         if (c == -1) {
-            return false;
-         }
-         bufferPointer--;
-         return true;
-      }
+            int value = 0;
 
-      public int nextInt() {
-         int number = 0;
-         int c = read();
-         while (c <= ' ') {
-            c = read();
-         }
-         boolean negative = (c == '-');
-         if (negative) {
-            c = read();
-         }
-         do {
-            number = number * 10 + (c - '0');
-            c = read();
-         } while (c >= '0' && c <= '9');
-         return negative ? -number : number;
-      }
+            while (c > ' ') {
+                value = value * 10 + (c - '0');
+                c = read();
+            }
 
-      public long nextLong() {
-         long number = 0L;
-         int c = read();
-         while (c <= ' ') {
-            c = read();
-         }
-         boolean negative = (c == '-');
-         if (negative) {
-            c = read();
-         }
-         do {
-            number = number * 10 + (c - '0');
-            c = read();
-         } while (c >= '0' && c <= '9');
-         return negative ? -number : number;
-      }
+            return value * sign;
+        }
 
-      public String next() {
-         int c = read();
-         while (c <= ' ') {
-            c = read();
-         }
-         StringBuilder t = new StringBuilder();
-         do {
-            t.append((char) c);
-            c = read();
-         } while (c > ' ');
-         return t.toString();
-      }
+        long nextLong() throws IOException {
+            int c;
 
-      public String nextLine() {
-         int c = read();
-         while (c == '\n' || c == '\r') {
-            c = read();
-         }
-         StringBuilder t = new StringBuilder();
-         while (c != '\n' && c != '\r' && c != -1) {
-            t.append((char) c);
-            c = read();
-         }
-         return t.toString();
-      }
+            do {
+                c = read();
+            } while (c <= ' ' && c != -1);
 
-      public double nextDouble() {
-         return Double.parseDouble(next());
-      }
+            int sign = 1;
 
-      public char nextChar() {
-         int c = read();
-         while (c <= ' ') {
-            c = read();
-         }
-         return (char) c;
-      }
-   }
+            if (c == '-') {
+                sign = -1;
+                c = read();
+            }
+
+            long value = 0;
+
+            while (c > ' ') {
+                value = value * 10 + (c - '0');
+                c = read();
+            }
+
+            return sign == 1 ? value : -value;
+        }
+
+        String next() throws IOException {
+            int c;
+
+            do {
+                c = read();
+            } while (c <= ' ' && c != -1);
+
+            StringBuilder result = new StringBuilder();
+
+            while (c > ' ') {
+                result.append((char) c);
+                c = read();
+            }
+
+            return result.toString();
+        }
+    }
 }

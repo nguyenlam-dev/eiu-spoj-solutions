@@ -1,110 +1,82 @@
-import java.io.BufferedReader;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.StringTokenizer;
+import java.util.Scanner;
 
 public class EIMKF {
-   static InputReader reader = new InputReader(System.in);
-   static StringBuilder sb = new StringBuilder();
+    static Scanner reader = new Scanner(System.in);
 
-   public static void main(String[] args) {
-      int numberOfVertices = reader.nextInt();
-      int numberOfEdges = reader.nextInt();
-      Vertex[] graph = new Vertex[numberOfVertices];
+    public static void main(String[] args) {
+        int nVertices = reader.nextInt();
+        int nEdges = reader.nextInt();
 
-      for (int i = 0; i < graph.length; i++) {
-         graph[i] = new Vertex(i);
-      }
+        Vertex[] graph = createGraph(nVertices);
+        connectGraph(nEdges, graph);
 
-      for (int i = 0; i < numberOfEdges; i++) {
-         int fromVertex = reader.nextInt();
-         int toVertex = reader.nextInt();
+        printNeighbours(graph);
+    }
 
-         graph[fromVertex].adjacentVertex.add(graph[toVertex]);
-         graph[toVertex].adjacentVertex.add(graph[fromVertex]);
-      }
+    public static Vertex[] createGraph(int nVertices) {
+        Vertex[] graph = new Vertex[nVertices];
 
-      for (Vertex vertex : graph) {
-         vertex.sortAdjacentVertices();
-         sb.append(vertex.toString()).append("\n");
-      }
+        for (int i = 0; i < graph.length; i++) {
+            graph[i] = new Vertex(i);
+        }
 
-      System.out.println(sb);
-   }
+        return graph;
+    }
 
-   static class Vertex {
-      int id;
-      List<Vertex> adjacentVertex = new ArrayList<>();
+    public static void connectGraph(int nEdges, Vertex[] graph) {
+        for (int i = 0; i < nEdges; i++) {
+            Vertex u = graph[reader.nextInt()];
+            Vertex v = graph[reader.nextInt()];
 
-      public Vertex(int id) {
-         this.id = id;
-      }
-
-      void sortAdjacentVertices() {
-         adjacentVertex.sort((a1, a2) -> a1.id - a2.id);
-      }
-
-      @Override
-      public String toString() {
-         StringBuilder string = new StringBuilder();
-         string.append(id).append(" ").append(adjacentVertex.size()).append(" ");
-         for (Vertex vertex : adjacentVertex) {
-            string.append(vertex.id).append(" ");
-         }
-         return string.toString();
-      }
-
-   }
-
-   static class InputReader {
-      StringTokenizer tokenizer;
-      BufferedReader reader;
-      String token;
-      String temp;
-
-      public InputReader(InputStream stream) {
-         tokenizer = null;
-         reader = new BufferedReader(new InputStreamReader(stream));
-      }
-
-      public InputReader(FileInputStream stream) {
-         tokenizer = null;
-         reader = new BufferedReader(new InputStreamReader(stream));
-      }
-
-      public String nextLine() throws IOException {
-         return reader.readLine();
-      }
-
-      public String next() {
-         while (tokenizer == null || !tokenizer.hasMoreTokens()) {
-            try {
-               if (temp != null) {
-                  tokenizer = new StringTokenizer(temp);
-                  temp = null;
-               } else {
-                  tokenizer = new StringTokenizer(reader.readLine());
-               }
-            } catch (IOException e) {
+            if (!u.hasNeighbour(v)) {
+                v.connect(u);
+                u.connect(v);
             }
-         }
-         return tokenizer.nextToken();
-      }
+        }
+    }
 
-      public double nextDouble() {
-         return Double.parseDouble(next());
-      }
+    public static void printNeighbours(Vertex[] graph) {
+        for (Vertex v : graph) {
+            v.sortNeighbours();
+            System.out.println(v.id + " " + v.getDegree() + " " + v.getNeighbourIds());
+        }
+    }
 
-      public int nextInt() {
-         return Integer.parseInt(next());
-      }
+    static class Vertex {
+        int id;
+        List<Vertex> neighbours = new ArrayList<>();
 
-      public long nextLong() {
-         return Long.parseLong(next());
-      }
-   }
+        public Vertex(int id) {
+            this.id = id;
+        }
+
+        public void connect(Vertex vertex) {
+            neighbours.add(vertex);
+        }
+
+        public int getDegree() {
+            return neighbours.size();
+        }
+
+        public boolean hasNeighbour(Vertex v) {
+            return neighbours.contains(v);
+        }
+
+        public void sortNeighbours() {
+            neighbours.sort((n1, n2) -> Integer.compare(n1.id, n2.id));
+        }
+
+        public String getNeighbourIds() {
+            StringBuilder sb = new StringBuilder();
+
+            for (Vertex neighbour : neighbours) {
+                sb.append(neighbour.id).append(" ");
+            }
+
+            return sb.toString();
+        }
+
+    }
 }

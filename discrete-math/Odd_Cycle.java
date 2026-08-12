@@ -1,39 +1,29 @@
-import java.io.BufferedReader;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.StringTokenizer;
+import java.io.*;
+import java.util.*;
 
-class EIBIPARTITE {
+public class Odd_Cycle {
    static InputReader reader = new InputReader(System.in);
    static StringBuilder sb = new StringBuilder();
 
    public static void main(String[] args) throws Exception {
-      int nTests = reader.nextInt();
-
-      for (int i = 0; i < nTests; i++) {
+      int nTest = reader.nextInt();
+      for (int i = 0; i < nTest; i++) {
          int nVertices = reader.nextInt();
          int nEdges = reader.nextInt();
-
          Vertex[] vertices = createGraph(nVertices);
          connectEdges(nEdges, vertices);
 
-         boolean isBipartite = true;
-         for (Vertex vertex : vertices) {
-            if (!vertex.visited) {
-               isBipartite = DFS(vertex, 1);
-               if (!isBipartite) {
-                  break;
-               }
+         found = false;
+         cyclePath.clear();
+
+         for (Vertex v : vertices) {
+            if (found) break;
+            if (v.state == 0) {
+               DFS(v);
             }
          }
-
-         append(isBipartite);
+         append();
       }
-
       print();
    }
 
@@ -54,26 +44,38 @@ class EIBIPARTITE {
       }
    }
 
-   static boolean DFS(Vertex current, int color) {
-      current.visited = true;
-      current.color = color;
+   static List<Vertex> cyclePath = new ArrayList<>();
+   static boolean found = false;
 
-      for (Vertex next : current.adjacentVertices) {
-         if (!next.visited) {
-            if (!DFS(next, 3 - color)) {
-               return false;
+   static void DFS(Vertex current) {
+      current.state = 1;
+      for (Vertex next : current.adjacentV) {
+         if (found)
+            return;
+         if (next.state == 0) {
+            next.parent = current;
+            DFS(next);
+         } else if (next.state == 1 && next != current.parent) {
+            Vertex tempV = current;
+
+            while (tempV != next) {
+               cyclePath.add(tempV);
+               tempV = tempV.parent;
             }
-         } else {
-            if (next.color == color) {
-               return false;
+            cyclePath.add(next);
+
+            if (cyclePath.size() % 2 == 1) {
+               found = true;
+            } else {
+               continue;
             }
          }
       }
-      return true;
+      current.state = 2;
    }
 
-   static void append(boolean isBipartite) {
-      if (isBipartite) {
+   static void append() {
+      if (found) {
          sb.append("Yes").append("\n");
       } else {
          sb.append("No").append("\n");
@@ -86,18 +88,24 @@ class EIBIPARTITE {
 
    static class Vertex {
       int id;
-      boolean visited = false;
-      int color;
-      List<Vertex> adjacentVertices = new ArrayList<>();
+      int state = 0;
+      Vertex parent = null;
+      List<Vertex> adjacentV = new ArrayList<>();
 
       public Vertex(int id) {
          this.id = id;
       }
 
       public void connect(Vertex v) {
-         adjacentVertices.add(v);
+         adjacentV.add(v);
       }
    }
+
+   /*
+    * ======================================
+    * JUST READER, DON'T SEE BELOW.
+    * ======================================
+    */
 
    static class InputReader {
       StringTokenizer tokenizer;
