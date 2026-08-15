@@ -1,6 +1,6 @@
 import java.io.*;
 
-public class EIKARY_DegreeCheck2 {
+public class EIKARY_DEGREECHECK_VER2 {
     static final FastScanner SCANNER = new FastScanner();
 
     public static void main(String[] args) throws Exception {

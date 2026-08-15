@@ -3,57 +3,40 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 import java.util.StringTokenizer;
 
-class EIUGIFTS {
+class EIUPH011_VER1 {
     static InputReader reader = new InputReader(System.in);
-    static StringBuilder stringBuilder = new StringBuilder();
+    static StringBuilder sb = new StringBuilder();
 
     public static void main(String[] args) {
-        int nItems = reader.nextInt();
-        int money = reader.nextInt();
-        List<Integer> itemsPrice = createListAndSort(nItems);
-
-        int left = 0, right = itemsPrice.size() - 1;
-        int bestTotal = -1;
-        int minGap = Integer.MAX_VALUE;
-
-        while (left < right) {
-            int firstGiftPrice = itemsPrice.get(left);
-            int secondGiftPrice = itemsPrice.get(right);
-            int total = firstGiftPrice + secondGiftPrice;
-
-            if (total > money) {
-                right--;
-            } else {
-                int gap = secondGiftPrice - firstGiftPrice;
-                if (total > bestTotal || (total == bestTotal && gap < minGap)) {
-                    bestTotal = total;
-                    minGap = gap;
-                }
-                left++;
+        int number = reader.nextInt();
+        int[] numbers = new int[number];
+        for (int i = 0; i < number; i++) {
+            int inputNumber = reader.nextInt();
+            if (!isExistingNumber(inputNumber, numbers)) {
+                numbers[i] = inputNumber;
             }
         }
-
-        if (bestTotal == -1) {
-            stringBuilder.append("-1 -1");
-        } else {
-            stringBuilder.append(bestTotal).append(" ").append(minGap);
-        }
-
-        System.out.println(stringBuilder);
+        output(numbers);
     }
 
-    static List<Integer> createListAndSort(int nIntegers) {
-        List<Integer> aList = new ArrayList<>();
-        for (int i = 0; i < nIntegers; i++) {
-            aList.add(reader.nextInt());
+    static boolean isExistingNumber(int number, int[] numbers) {
+        for (int n : numbers) {
+            if (n == number) {
+                return true;
+            }
         }
-        Collections.sort(aList);
-        return aList;
+        return false;
+    }
+
+    static void output(int[] numbers) {
+        for (int i : numbers) {
+            if (i != 0) {
+                sb.append(i + " ");
+            }
+        }
+        System.out.println(sb);
     }
 
     static class InputReader {

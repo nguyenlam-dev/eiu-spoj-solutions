@@ -1,106 +1,127 @@
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.io.*;
 
-public class EIUDFSPATH2_ParentTracking {
+public class EIUCIRCUIT_VER2 {
     static final FastScanner SCANNER = new FastScanner();
     static final StringBuilder STRINGBUILDER = new StringBuilder();
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) throws Exception {
         int nVertices = SCANNER.nextInt();
         int nEdges = SCANNER.nextInt();
-        int nQueries = SCANNER.nextInt();
 
-        Vertex[] graph = createGraph(nVertices);
+        Node[] graph = createGraph(nVertices);
         connectGraph(nEdges, graph);
 
-        DFS(graph[0]);
+        for (int i = 1; i < graph.length; i++) {
+            Node root = graph[i];
 
-        for (int i = 0; i < nQueries; i++) {
-            solveQuery(graph);
+            if (hasCycle) {
+                break;
+            }
+
+            if (!root.visited) {
+                DFS(root, null);
+            }
+        }
+
+        if (hasCycle) {
+            appendCycle();
+        } else {
+            STRINGBUILDER.append(-1);
         }
 
         System.out.print(STRINGBUILDER.toString());
     }
 
-    public static Vertex[] createGraph(int nVertices) {
-        Vertex[] graph = new Vertex[nVertices];
+    private static boolean hasCycle = false;
+    private static Node startCycle = null;
+    private static Node endCycle = null;
 
-        for (int i = 0; i < graph.length; i++) {
-            graph[i] = new Vertex(i);
+    public static void DFS(Node current, Node parent) {
+        current.visited = true;
+        for (Node next : current.neighbours) {
+            if (next == parent) {
+                continue;
+            }
+
+            if (!next.visited) {
+                next.parent = current;
+                DFS(next, current);
+
+                // Early terminate after a cycle is found deeper in recursion
+                if (hasCycle) {
+                    return;
+                }
+            } else {
+                startCycle = next;
+                endCycle = current;
+                hasCycle = true;
+                return;
+            }
+        }
+    }
+
+    public static Node[] createGraph(int nVertices) {
+        Node[] graph = new Node[nVertices + 1];
+
+        for (int i = 1; i < graph.length; i++) {
+            graph[i] = new Node(i);
         }
 
         return graph;
     }
 
-    public static void connectGraph(int nEdges, Vertex[] graph) throws IOException {
+    public static void connectGraph(int nEdges, Node[] graph) throws IOException {
         for (int i = 0; i < nEdges; i++) {
-            Vertex u = graph[SCANNER.nextInt()];
-            Vertex v = graph[SCANNER.nextInt()];
+            Node u = graph[SCANNER.nextInt()];
+            Node v = graph[SCANNER.nextInt()];
 
-            if (!u.isContainNeighbour(v)) {
+            if (!u.isContains(v)) {
                 u.connect(v);
                 v.connect(u);
             }
         }
     }
 
-    public static void solveQuery(Vertex[] graph) throws IOException {
-        Vertex from = graph[0];
-        Vertex to = graph[SCANNER.nextInt()];
-        List<Vertex> path = new ArrayList<>();
+    public static void appendCycle() {
+        Node current = endCycle;
+        List<Node> cycles = new ArrayList<>();
 
-        while (to != null) {
-            path.add(to);
-            if (to == from) {
-                appendPath(path);
-                STRINGBUILDER.append("\n");
-                return;
-            }
-            to = to.parent;
+        while (current != startCycle) {
+            cycles.add(current);
+            current = current.parent;
         }
 
-        STRINGBUILDER.append("-1").append("\n");
-    }
+        cycles.add(current);
 
-    public static void DFS(Vertex current) {
-        current.visited = true;
-        current.sortNeighbours();
-        for (Vertex next : current.neighbours) {
-            if (!next.visited) {
-                next.parent = current;
-                DFS(next);
-            }
+        for (int i = cycles.size() - 1; i >= 0; i--) {
+            appendNode(cycles.get(i).id);
         }
     }
 
-    public static void appendPath(List<Vertex> path) {
-        for (int i = path.size() - 1; i >= 0; i--) {
-            STRINGBUILDER.append(path.get(i).id).append(" ");
-        }
+    public static void appendNode(int id) {
+        STRINGBUILDER.append(id).append(" ");
     }
 
-    static class Vertex {
+    static class Node {
         int id;
         boolean visited;
-        Vertex parent = null;
-        List<Vertex> neighbours = new ArrayList<>();
+        Node parent;
+        List<Node> neighbours;
 
-        public Vertex(int id) {
+        public Node(int id) {
             this.id = id;
+            this.visited = false;
+            this.parent = null;
+            this.neighbours = new ArrayList<>();
         }
 
-        public void connect(Vertex vertex) {
-            neighbours.add(vertex);
+        public void connect(Node n) {
+            neighbours.add(n);
         }
 
-        public void sortNeighbours() {
-            neighbours.sort((v1, v2) -> Integer.compare(v1.id, v2.id));
-        }
-
-        public boolean isContainNeighbour(Vertex v) {
-            return neighbours.contains(v);
+        public boolean isContains(Node n) {
+            return neighbours.contains(n);
         }
     }
 

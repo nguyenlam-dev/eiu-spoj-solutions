@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.StringTokenizer;
 
-class EICARDSYS {
+class EICARDSYS_VER1 {
     static InputReader reader = new InputReader(System.in);
     static StringBuilder sb = new StringBuilder();
 

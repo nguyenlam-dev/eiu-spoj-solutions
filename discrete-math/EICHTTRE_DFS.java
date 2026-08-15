@@ -1,128 +1,90 @@
 import java.util.*;
 import java.io.*;
 
-public class EIUCIRCUIT {
+public class EICHTTRE_DFS {
     static final FastScanner SCANNER = new FastScanner();
     static final StringBuilder STRINGBUILDER = new StringBuilder();
 
     public static void main(String[] args) throws Exception {
-        int nVertices = SCANNER.nextInt();
-        int nEdges = SCANNER.nextInt();
-
-        Node[] graph = createGraph(nVertices);
-        connectGraph(nEdges, graph);
-
-        for (int i = 1; i < graph.length; i++) {
-            Node root = graph[i];
-
-            if (hasCycle) {
-                break;
-            }
-
-            if (!root.visited) {
-                DFS(root, null);
-            }
+        int nTestCases = SCANNER.nextInt();
+        for (int i = 0; i < nTestCases; i++) {
+            solveTestCase();
         }
-
-        if (hasCycle) {
-            appendCycle();
-        } else {
-            STRINGBUILDER.append(-1);
-        }
-
         System.out.print(STRINGBUILDER.toString());
     }
 
-    private static boolean hasCycle = false;
-    private static Node startCycle = null;
-    private static Node endCycle = null;
+    public static void solveTestCase() throws IOException {
+        int nVertices = SCANNER.nextInt();
+        int nEdges = SCANNER.nextInt();
 
-    public static void DFS(Node current, Node parent) {
-        current.visited = true;
-        for (Node next : current.neighbours) {
-            if (next == parent) {
-                continue;
-            }
+        Vertex[] graph = createGraph(nVertices);
+        connectGraph(nEdges, graph);
 
-            if (!next.visited) {
-                next.parent = current;
-                DFS(next, current);
+        Vertex root = graph[0];
+        nVisitedVertices = 0;
 
-                // Early terminate after a cycle is found deeper in recursion
-                if (hasCycle) {
-                    return;
-                }
-            } else {
-                startCycle = next;
-                endCycle = current;
-                hasCycle = true;
-                return;
-            }
+        if (DFS(root, null) && nVisitedVertices == nVertices) {
+            STRINGBUILDER.append("YES");
+        } else {
+            STRINGBUILDER.append("NO");
         }
+        STRINGBUILDER.append("\n");
     }
 
-    public static Node[] createGraph(int nVertices) {
-        Node[] graph = new Node[nVertices + 1];
+    static int nVisitedVertices = 0;
 
-        for (int i = 1; i < graph.length; i++) {
-            graph[i] = new Node(i);
+    public static boolean DFS(Vertex current, Vertex parent) {
+        current.visited = true;
+        nVisitedVertices++;
+
+        // Meet visited vertex, but not the parent -> cycle
+        for (Vertex next : current.neighbours) {
+            if (!next.visited) {
+                // Early terminate when meet cycle, no need to deep dive
+                if (!DFS(next, current)) {
+                    return false;
+                }
+            } else if (next != parent) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public static Vertex[] createGraph(int nVertices) {
+        Vertex[] graph = new Vertex[nVertices];
+
+        for (int i = 0; i < graph.length; i++) {
+            graph[i] = new Vertex(i);
         }
 
         return graph;
     }
 
-    public static void connectGraph(int nEdges, Node[] graph) throws IOException {
+    public static void connectGraph(int nEdges, Vertex[] graph) throws IOException {
         for (int i = 0; i < nEdges; i++) {
-            Node u = graph[SCANNER.nextInt()];
-            Node v = graph[SCANNER.nextInt()];
+            Vertex u = graph[SCANNER.nextInt()];
+            Vertex v = graph[SCANNER.nextInt()];
 
-            if (!u.isContains(v)) {
-                u.connect(v);
-                v.connect(u);
-            }
+            u.connect(v);
+            v.connect(u);
         }
     }
 
-    public static void appendCycle() {
-        Node current = endCycle;
-        List<Node> cycles = new ArrayList<>();
-
-        while (current != startCycle) {
-            cycles.add(current);
-            current = current.parent;
-        }
-
-        cycles.add(current);
-
-        for (int i = cycles.size() - 1; i >= 0; i--) {
-            appendNode(cycles.get(i).id);
-        }
-    }
-
-    public static void appendNode(int id) {
-        STRINGBUILDER.append(id).append(" ");
-    }
-
-    static class Node {
+    static class Vertex {
         int id;
-        boolean visited;
-        Node parent;
-        List<Node> neighbours;
+        boolean visited = false;
+        List<Vertex> neighbours = new ArrayList<>();
 
-        public Node(int id) {
+        public Vertex(int id) {
             this.id = id;
-            this.visited = false;
-            this.parent = null;
-            this.neighbours = new ArrayList<>();
         }
 
-        public void connect(Node n) {
-            neighbours.add(n);
+        public void connect(Vertex vertex) {
+            neighbours.add(vertex);
         }
 
-        public boolean isContains(Node n) {
-            return neighbours.contains(n);
-        }
     }
 
     static class FastScanner {

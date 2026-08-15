@@ -1,7 +1,7 @@
 import java.io.*;
 import java.util.*;
 
-public class Find_A_Circuit {
+public class EIUCIRCUIT_VER1 {
    static InputReader reader = new InputReader(System.in);
    static StringBuilder sb = new StringBuilder();
 

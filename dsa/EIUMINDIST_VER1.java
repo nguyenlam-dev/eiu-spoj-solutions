@@ -6,7 +6,7 @@ import java.io.InputStreamReader;
 import java.util.Arrays;
 import java.util.StringTokenizer;
 
-public class EIUMINDIST {
+public class EIUMINDIST_VER1 {
     static InputReader reader = new InputReader(System.in);
     static StringBuilder sb = new StringBuilder();
 

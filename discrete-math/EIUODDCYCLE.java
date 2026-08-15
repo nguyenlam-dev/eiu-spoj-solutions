@@ -1,7 +1,7 @@
 import java.io.*;
 import java.util.*;
 
-public class Odd_Cycle {
+public class EIUODDCYCLE {
    static InputReader reader = new InputReader(System.in);
    static StringBuilder sb = new StringBuilder();
 

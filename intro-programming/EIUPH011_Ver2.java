@@ -6,7 +6,7 @@ import java.io.InputStreamReader;
 import java.util.LinkedHashSet;
 import java.util.StringTokenizer;
 
-class EIUPH011_Ver2 {
+class EIUPH011_VER2 {
     static InputReader reader = new InputReader(System.in);
     static StringBuilder sb = new StringBuilder();
 

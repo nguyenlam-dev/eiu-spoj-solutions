@@ -1,11 +1,9 @@
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Deque;
 import java.util.List;
 import java.util.Scanner;
 
-public class EIPRF_IterativeDFS {
+public class EIPRF_DFS_RECURSIVE {
     static final Scanner SCANNER = new Scanner(System.in);
     static final StringBuilder STRINGBUILDER = new StringBuilder();
 
@@ -20,7 +18,7 @@ public class EIPRF_IterativeDFS {
         Vertex[] graph = createGraph(nVertices);
         connectGraph(nEdges, graph);
 
-        dfsIterative(graph[0]);
+        DFS(graph[0]);
         appendResult();
 
         System.out.print(STRINGBUILDER);
@@ -41,52 +39,39 @@ public class EIPRF_IterativeDFS {
             Vertex u = graph[SCANNER.nextInt()];
             Vertex v = graph[SCANNER.nextInt()];
 
-            // Directed: a signboard only points one way.
             u.connect(v);
         }
     }
 
-    // Same visited / inPath / parent idea as the recursive version.
-    // The call stack is replaced by vStack. Each vertex remembers
-    // nextIndex, the neighbour it should try next, which plays the
-    // role of "where the recursive call had gotten to" for that frame.
-    public static void dfsIterative(Vertex root) {
-        Deque<Vertex> vStack = new ArrayDeque<>();
+    // Recursive DFS. visited marks a node forever once reached.
+    // inPath marks a node only while it is an ancestor on the
+    // current recursion branch; it is cleared again on the way
+    // back out if no cycle was found through this branch.
+    public static void DFS(Vertex current) {
+        current.visited = true;
+        current.inPath = true;
 
-        root.visited = true;
-        root.inPath = true;
-        vStack.push(root);
+        for (Vertex next : current.neighbours) {
+            if (cycleFound) {
+                return;
+            }
 
-        while (!vStack.isEmpty()) {
-            Vertex current = vStack.peek();
+            if (next.inPath) {
+                // next is an ancestor of current -> genuine back-edge -> cycle
+                cycleStart = next;
+                cycleEnd = current;
+                cycleFound = true;
+                return;
+            }
 
-            if (current.nextIndex < current.neighbours.size()) {
-                Vertex next = current.neighbours.get(current.nextIndex);
-                current.nextIndex++;
-
-                if (next.inPath) {
-                    // next is an ancestor still on the stack -> back-edge -> cycle
-                    cycleStart = next;
-                    cycleEnd = current;
-                    cycleFound = true;
-                    return;
-                }
-
-                if (!next.visited) {
-                    next.visited = true;
-                    next.inPath = true;
-                    next.parent = current;
-                    vStack.push(next);
-                }
-                // next.visited && !next.inPath -> cross-edge, already
-                // finished elsewhere, not a cycle, skip it.
-            } else {
-                // All neighbours of current tried, no cycle through it:
-                // this side of the DFS is done, pop it like a return.
-                current.inPath = false;
-                vStack.pop();
+            if (!next.visited) {
+                next.parent = current;
+                DFS(next);
             }
         }
+
+
+        current.inPath = false;
     }
 
     public static void appendResult() {
@@ -109,14 +94,12 @@ public class EIPRF_IterativeDFS {
         for (int id : cycle) {
             STRINGBUILDER.append(id).append(" ");
         }
-        STRINGBUILDER.append(cycleStart.id).append("\n");
     }
 
     static class Vertex {
         int id;
         boolean visited;
         boolean inPath;
-        int nextIndex;
         Vertex parent;
         List<Vertex> neighbours = new ArrayList<>();
 

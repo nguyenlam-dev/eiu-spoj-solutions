@@ -4,7 +4,7 @@ import java.io.InputStreamReader;
 import java.util.Arrays;
 import java.util.StringTokenizer;
 
-class EIULOGFILE {
+class EIULOGFILE_BINARYSEARCH {
     static final long TEN_MINUTES = 600_000;
     static InputReader reader = new InputReader();
 

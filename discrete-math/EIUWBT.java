@@ -1,186 +1,220 @@
-import java.io.*;
 import java.util.*;
+import java.io.*;
 
-class EIUWBT {
+public class EIUWBT {
+    static final FastScanner SCANNER = new FastScanner();
+    static final StringBuilder STRINGBUILDER = new StringBuilder();
 
-   public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
+        int nNodes = SCANNER.nextInt();
+        int nEdges = nNodes - 1;
 
-      // INPUT
-      int nVertices = reader.nextInt();
-      Vertex[] graph = readGraph(nVertices);
-      long totalWeight = readWeights(graph);
-      connectEdges(graph, nVertices - 1);
+        Node[] graph = createGraph(nNodes);
+        connectGraph(nEdges, graph);
 
-      // PROCESS
-      dfsComputeWeight(graph[1]);
-      long[] best = findBestVertex(graph, totalWeight);
+        Node root = graph[1];
+        DFS_postOrder(root, null);
 
-      // OUTPUT
-      printResult(best);
-   }
+        long totalWeight = root.subTreeSum;
 
-   // INPUT
+        long minDiff = Long.MAX_VALUE;
+        Node bestNode = null;
+        long bestTW1 = -1;
+        long bestTW2 = -1;
 
-   static Vertex[] readGraph(int nVertices) {
-      Vertex[] graph = new Vertex[nVertices + 1];
-      for (int i = 1; i <= nVertices; i++) {
-         graph[i] = new Vertex(i);
-      }
-      return graph;
-   }
+        for (int i = 1; i < graph.length; i++) {
+            Node node = graph[i];
 
-   static long readWeights(Vertex[] graph) {
-      long total = 0;
-      for (int i = 1; i < graph.length; i++) {
-         graph[i].weight = reader.nextLong();
-         total += graph[i].weight;
-      }
-      return total;
-   }
-
-   static void connectEdges(Vertex[] graph, int nEdges) {
-      for (int i = 0; i < nEdges; i++) {
-         int u = reader.nextInt();
-         int v = reader.nextInt();
-         graph[u].connect(graph[v]);
-         graph[v].connect(graph[u]);
-      }
-   }
-
-   // PROCESS
-
-   static void dfsComputeWeight(Vertex u) {
-      u.visited = true;
-      for (Vertex v : u.adjacent) {
-         if (!v.visited) {
-            dfsComputeWeight(v);
-            u.weight += v.weight;
-         }
-      }
-   }
-
-   static long[] findBestVertex(Vertex[] graph, long totalWeight) {
-      long[] best = new long[]{0, Long.MAX_VALUE, -1};
-      int n = graph.length - 1;
-
-      for (int i = 1; i <= n; i++) {
-         Vertex u = graph[i];
-
-         if (u.adjacent.size() == 2) {
-            long[] TW = new long[]{0, 0, u.id};
-
-            for (int j = 0; j < 2; j++) {
-               Vertex v = u.adjacent.get(j);
-
-               if (v.weight < u.weight) {
-                  TW[j] = v.weight;
-               } else {
-                  TW[j] = totalWeight - u.weight;
-               }
+            if (node.getDegree() != 2) {
+                continue;
             }
 
-            long diffBest = Math.abs(best[1] - best[0]);
-            long diffCur = Math.abs(TW[1] - TW[0]);
+            Node neighbour1 = node.neighbours.get(0);
+            Node neighbour2 = node.neighbours.get(1);
 
-            if (diffCur < diffBest) {
-               best = TW;
+            long tw1 = getBranchWeight(node, neighbour1, totalWeight);
+            long tw2 = getBranchWeight(node, neighbour2, totalWeight);
+
+            long diff = Math.abs(tw1 - tw2);
+
+            if (bestNode == null || diff < minDiff || (diff == minDiff && node.id < bestNode.id)) {
+                minDiff = diff;
+                bestNode = node;
+                bestTW1 = Math.min(tw1, tw2);
+                bestTW2 = Math.max(tw1, tw2);
             }
-         }
-      }
+        }
 
-      return best;
-   }
+        if (bestNode == null) {
+            System.out.print("-1");
+        } else {
+            System.out.print(bestNode.id + " " + bestTW1 + " " + bestTW2);
+        }
+    }
 
-   // OUTPUT
+    public static long getBranchWeight(Node u, Node v, long totalWeight) {
+        if (v.parent == u) {
+            return v.subTreeSum;
+        } else {
+            return totalWeight - u.subTreeSum;
+        }
+    }
 
-   static void printResult(long[] result) {
-      long id = result[2];
+    public static void DFS_postOrder(Node current, Node parent) {
+        current.parent = parent;
+        current.subTreeSum = current.weight;
 
-      if (id == -1) {
-         System.out.println(-1);
-         return;
-      }
-
-      long a = Math.min(result[0], result[1]);
-      long b = Math.max(result[0], result[1]);
-
-      System.out.print(id + " ");
-      System.out.print(a + " ");
-      System.out.print(b);
-   }
-
-   // ==========================
-   // VERTEX CLASS
-   // ==========================
-
-   static class Vertex {
-      public int id;
-      public boolean visited = false;
-      public long weight;
-      public List<Vertex> adjacent = new ArrayList<>();
-
-      public Vertex(int id) {
-         this.id = id;
-      }
-
-      public void connect(Vertex v) {
-         adjacent.add(v);
-      }
-   }
-
-   // ==========================
-   // FAST INPUT
-   // ==========================
-
-   static InputReader reader = new InputReader();
-
-   static class InputReader {
-      private final int BUFFER_SIZE = 1 << 16;
-      private final byte[] buffer = new byte[BUFFER_SIZE];
-      private int bufferPointer = 0, bytesRead = 0;
-      private final InputStream rd;
-
-      public InputReader() {
-         this.rd = System.in;
-      }
-
-      private byte read() {
-         if (bufferPointer == bytesRead) {
-            bufferPointer = 0;
-            try {
-               bytesRead = rd.read(buffer, 0, BUFFER_SIZE);
-            } catch (IOException e) {
-               e.printStackTrace();
+        for (Node next : current.neighbours) {
+            if (next == parent) {
+                continue;
             }
-            if (bytesRead == -1) return -1;
-         }
-         return buffer[bufferPointer++];
-      }
 
-      public int nextInt() {
-         int c = read();
-         while (c <= ' ') c = read();
-         boolean neg = (c == '-');
-         if (neg) c = read();
-         int val = 0;
-         while (c >= '0' && c <= '9') {
-            val = val * 10 + (c - '0');
-            c = read();
-         }
-         return neg ? -val : val;
-      }
+            DFS_postOrder(next, current);
+            current.subTreeSum += next.subTreeSum;
+        }
+    }
 
-      public long nextLong() {
-         int c = read();
-         while (c <= ' ') c = read();
-         boolean neg = (c == '-');
-         if (neg) c = read();
-         long val = 0;
-         while (c >= '0' && c <= '9') {
-            val = val * 10 + (c - '0');
-            c = read();
-         }
-         return neg ? -val : val;
-      }
-   }
+    public static Node[] createGraph(int nVertices) throws IOException {
+        Node[] graph = new Node[nVertices + 1];
+
+        for (int i = 1; i < graph.length; i++) {
+            graph[i] = new Node(i, SCANNER.nextLong());
+        }
+
+        return graph;
+    }
+
+    public static void connectGraph(int nEdges, Node[] graph) throws IOException {
+        for (int i = 0; i < nEdges; i++) {
+            Node u = graph[SCANNER.nextInt()];
+            Node v = graph[SCANNER.nextInt()];
+
+            u.connect(v);
+            v.connect(u);
+        }
+    }
+
+
+    static class Node {
+        int id;
+
+        long weight;
+        long subTreeSum = 0;
+
+        Node parent = null;
+        List<Node> neighbours = new ArrayList<>();
+
+        public Node(int id, long weight) {
+            this.id = id;
+            this.weight = weight;
+        }
+
+        public void connect(Node vertex) {
+            neighbours.add(vertex);
+        }
+
+        public boolean isContains(Node n) {
+            return neighbours.contains(n);
+        }
+
+        public int getDegree() {
+            return neighbours.size();
+        }
+    }
+
+    static class FastScanner {
+        private static final int BUFFER_SIZE = 1 << 16;
+
+        private final InputStream in;
+        private final byte[] buffer = new byte[BUFFER_SIZE];
+
+        private int pointer = 0;
+        private int length = 0;
+
+        FastScanner() {
+            this(System.in);
+        }
+
+        FastScanner(InputStream in) {
+            this.in = in;
+        }
+
+        private int read() throws IOException {
+            if (pointer >= length) {
+                length = in.read(buffer);
+                pointer = 0;
+
+                if (length == -1) {
+                    return -1;
+                }
+            }
+
+            return buffer[pointer++];
+        }
+
+        int nextInt() throws IOException {
+            int c;
+
+            do {
+                c = read();
+            } while (c <= ' ' && c != -1);
+
+            int sign = 1;
+
+            if (c == '-') {
+                sign = -1;
+                c = read();
+            }
+
+            int value = 0;
+
+            while (c > ' ') {
+                value = value * 10 + (c - '0');
+                c = read();
+            }
+
+            return value * sign;
+        }
+
+        long nextLong() throws IOException {
+            int c;
+
+            do {
+                c = read();
+            } while (c <= ' ' && c != -1);
+
+            int sign = 1;
+
+            if (c == '-') {
+                sign = -1;
+                c = read();
+            }
+
+            long value = 0;
+
+            while (c > ' ') {
+                value = value * 10 + (c - '0');
+                c = read();
+            }
+
+            return sign == 1 ? value : -value;
+        }
+
+        String next() throws IOException {
+            int c;
+
+            do {
+                c = read();
+            } while (c <= ' ' && c != -1);
+
+            StringBuilder result = new StringBuilder();
+
+            while (c > ' ') {
+                result.append((char) c);
+                c = read();
+            }
+
+            return result.toString();
+        }
+    }
 }

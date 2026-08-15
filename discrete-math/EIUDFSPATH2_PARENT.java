@@ -3,22 +3,25 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
-public class EIUDFSPATH1 {
+public class EIUDFSPATH2_PARENT {
     static final FastScanner SCANNER = new FastScanner();
     static final StringBuilder STRINGBUILDER = new StringBuilder();
 
-    public static void main(String[] args) throws IOException{
+    public static void main(String[] args) throws IOException {
         int nVertices = SCANNER.nextInt();
         int nEdges = SCANNER.nextInt();
         int nQueries = SCANNER.nextInt();
 
         Vertex[] graph = createGraph(nVertices);
         connectGraph(nEdges, graph);
-        sortNeighboursEachNode(graph);
 
-        doQueries(nQueries, graph);
+        DFS(graph[0]);
 
-        System.out.println(STRINGBUILDER.toString());
+        for (int i = 0; i < nQueries; i++) {
+            solveQuery(graph);
+        }
+
+        System.out.print(STRINGBUILDER.toString());
     }
 
     public static Vertex[] createGraph(int nVertices) {
@@ -31,75 +34,57 @@ public class EIUDFSPATH1 {
         return graph;
     }
 
-    public static void connectGraph(int nEdges, Vertex[] graph) throws IOException{
+    public static void connectGraph(int nEdges, Vertex[] graph) throws IOException {
         for (int i = 0; i < nEdges; i++) {
             Vertex u = graph[SCANNER.nextInt()];
             Vertex v = graph[SCANNER.nextInt()];
 
-            u.connect(v);
+            if (!u.isContainNeighbour(v)) {
+                u.connect(v);
+                v.connect(u);
+            }
         }
     }
 
-    public static void sortNeighboursEachNode(Vertex[] graph) {
-        for (Vertex vertex : graph) {
-            vertex.sortNeighbours();
+    public static void solveQuery(Vertex[] graph) throws IOException {
+        Vertex from = graph[0];
+        Vertex to = graph[SCANNER.nextInt()];
+        List<Vertex> path = new ArrayList<>();
+
+        while (to != null) {
+            path.add(to);
+            if (to == from) {
+                appendPath(path);
+                STRINGBUILDER.append("\n");
+                return;
+            }
+            to = to.parent;
         }
+
+        STRINGBUILDER.append("-1").append("\n");
     }
 
-    public static void doQueries(int nQueries, Vertex[] graph) throws IOException{
-        for (int i = 0; i < nQueries; i++) {
-            Vertex root = graph[0];
-            Vertex to = graph[SCANNER.nextInt()];
-            List<Vertex> localPath = new ArrayList<>();
-            resetGraph(graph);
-
-            boolean hasPath = DFS(root, to, localPath);
-            appendPath(hasPath, to, localPath);
-        }
-    }
-
-    public static void resetGraph(Vertex[] graph) {
-        for (Vertex vertex : graph) {
-            vertex.visited = false;
-        }
-    }
-
-    public static boolean DFS(Vertex current, Vertex to, List<Vertex> localPath) {
-        localPath.add(current);
-
-        if (current == to) {
-            return true;
-        }
-
+    public static void DFS(Vertex current) {
         current.visited = true;
+        current.sortNeighbours();
         for (Vertex next : current.neighbours) {
             if (!next.visited) {
-                if (DFS(next, to, localPath)) {
-                    return true;
-                }
+                next.parent = current;
+                DFS(next);
             }
         }
-
-        // BACKTRACK
-        localPath.remove(localPath.size() - 1);
-        return false;
     }
 
-    public static void appendPath(boolean hasPath, Vertex to, List<Vertex> localPath) {
-        if (hasPath) {
-            for (Vertex vertex : localPath) {
-                STRINGBUILDER.append(vertex.id).append(" ");
-            }
-        } else {
-            STRINGBUILDER.append("-1");
+    public static void appendPath(List<Vertex> path) {
+        for (int i = path.size() - 1; i >= 0; i--) {
+            STRINGBUILDER.append(path.get(i).id).append(" ");
         }
-
-        STRINGBUILDER.append("\n");
     }
 
     static class Vertex {
         int id;
         boolean visited;
+        Vertex parent = null;
         List<Vertex> neighbours = new ArrayList<>();
 
         public Vertex(int id) {
@@ -112,6 +97,10 @@ public class EIUDFSPATH1 {
 
         public void sortNeighbours() {
             neighbours.sort((v1, v2) -> Integer.compare(v1.id, v2.id));
+        }
+
+        public boolean isContainNeighbour(Vertex v) {
+            return neighbours.contains(v);
         }
     }
 

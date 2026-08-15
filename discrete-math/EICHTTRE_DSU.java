@@ -1,7 +1,8 @@
 import java.util.*;
 import java.io.*;
 
-public class EICHTTRE_Union {
+// DSU: Disjoint Set Union
+public class EICHTTRE_DSU {
     static final FastScanner SCANNER = new FastScanner();
     static final StringBuilder STRINGBUILDER = new StringBuilder();
 

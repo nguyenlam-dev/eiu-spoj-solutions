@@ -5,7 +5,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.StringTokenizer;
 
-class EIUMERSORT {
+class EIUMERSORT_VER1 {
     static InputReader reader = new InputReader(System.in);
     static StringBuilder sb = new StringBuilder();
     static final boolean DEBUG = false;

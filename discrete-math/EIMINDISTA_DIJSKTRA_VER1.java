@@ -1,7 +1,7 @@
 import java.io.*;
 import java.util.*;
 
-class EIMINDISTA {
+class EIMINDISTA_DIJSKTRA_VER1 {
    public static void main(String[] args) {
       int nVertices = reader.nextInt();
       int nEdges = reader.nextInt();

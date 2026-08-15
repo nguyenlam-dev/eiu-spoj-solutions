@@ -3,40 +3,51 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.util.ArrayList;
 import java.util.Collections;
-import java.util.PriorityQueue;
+import java.util.List;
 import java.util.StringTokenizer;
 
-class EIUMEDARRAY4 {
+class EIUGIFTS_VER1 {
     static InputReader reader = new InputReader(System.in);
-    static StringBuilder sb = new StringBuilder();
+    static StringBuilder stringBuilder = new StringBuilder();
 
     public static void main(String[] args) {
-        int nTestCase = reader.nextInt();
-        for (int i = 0; i < nTestCase; i++) {
-            int N = reader.nextInt();
-            long A = reader.nextLong();
-            long P = reader.nextLong();
-            int K = reader.nextInt();
+        int nItems = reader.nextInt();
+        long money = reader.nextLong();
+        List<Long> itemsPrice = createListAndSort(nItems);
 
-            PriorityQueue<Long> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
-
-            long value = (A * A) % P;
-
-            for (int j = 0; j < N; j++) {
-                if (maxHeap.size() < K) {
-                    maxHeap.offer(value);
-                } else if (value < maxHeap.peek()) {
-                    maxHeap.poll();
-                    maxHeap.offer(value);
+        long bestTotal = -1;
+        long minGap = Integer.MAX_VALUE;
+        int limit = nItems - 1;
+        for (int i = 0; i < limit; i++) {
+            for (int j = i + 1; j < nItems; j++) {
+                long total = itemsPrice.get(i) + itemsPrice.get(j);
+                long gap = itemsPrice.get(j) - itemsPrice.get(i);
+                if (total > money) {
+                    break;
+                } else if (total > bestTotal || ((total == bestTotal) && (minGap > gap))) {
+                    bestTotal = total;
+                    minGap = gap;
                 }
-                value = (value * A) % P;
             }
-
-            sb.append(maxHeap.peek()).append("\n");
+        }
+        if (bestTotal == -1) {
+            stringBuilder.append("-1");
+        } else {
+            stringBuilder.append(bestTotal);
         }
 
-        System.out.println(sb);
+        System.out.println(stringBuilder);
+    }
+
+    static List<Long> createListAndSort(int nIntegers) {
+        List<Long> aList = new ArrayList<>();
+        for (int i = 0; i < nIntegers; i++) {
+            aList.add(reader.nextLong());
+        }
+        Collections.sort(aList);
+        return aList;
     }
 
     static class InputReader {
@@ -85,10 +96,5 @@ class EIUMEDARRAY4 {
         public long nextLong() {
             return Long.parseLong(next());
         }
-
-        public float nextFloat() {
-            return Float.parseFloat(next());
-        }
-
     }
 }

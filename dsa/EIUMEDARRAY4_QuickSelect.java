@@ -5,7 +5,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.*;
 
-class EIUMEDARRAY4_QuickSelect {
+class EIUMEDARRAY4_QUICKSELECT {
     static InputReader reader = new InputReader(System.in);
     static StringBuilder sb = new StringBuilder();
 

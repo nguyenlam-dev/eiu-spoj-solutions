@@ -3,39 +3,39 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.util.Collections;
+import java.util.PriorityQueue;
 import java.util.StringTokenizer;
 
-class EIUPH011 {
+class EIUMEDARRAY4_PRIORITYQUEUE {
     static InputReader reader = new InputReader(System.in);
     static StringBuilder sb = new StringBuilder();
 
     public static void main(String[] args) {
-        int number = reader.nextInt();
-        int[] numbers = new int[number];
-        for (int i = 0; i < number; i++) {
-            int inputNumber = reader.nextInt();
-            if (!isExistingNumber(inputNumber, numbers)) {
-                numbers[i] = inputNumber;
-            }
-        }
-        output(numbers);
-    }
+        int nTestCase = reader.nextInt();
+        for (int i = 0; i < nTestCase; i++) {
+            int N = reader.nextInt();
+            long A = reader.nextLong();
+            long P = reader.nextLong();
+            int K = reader.nextInt();
 
-    static boolean isExistingNumber(int number, int[] numbers) {
-        for (int n : numbers) {
-            if (n == number) {
-                return true;
-            }
-        }
-        return false;
-    }
+            PriorityQueue<Long> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
 
-    static void output(int[] numbers) {
-        for (int i : numbers) {
-            if (i != 0) {
-                sb.append(i + " ");
+            long value = (A * A) % P;
+
+            for (int j = 0; j < N; j++) {
+                if (maxHeap.size() < K) {
+                    maxHeap.offer(value);
+                } else if (value < maxHeap.peek()) {
+                    maxHeap.poll();
+                    maxHeap.offer(value);
+                }
+                value = (value * A) % P;
             }
+
+            sb.append(maxHeap.peek()).append("\n");
         }
+
         System.out.println(sb);
     }
 
@@ -85,5 +85,10 @@ class EIUPH011 {
         public long nextLong() {
             return Long.parseLong(next());
         }
+
+        public float nextFloat() {
+            return Float.parseFloat(next());
+        }
+
     }
 }

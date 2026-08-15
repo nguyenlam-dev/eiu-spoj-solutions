@@ -8,43 +8,49 @@ import java.util.Collections;
 import java.util.List;
 import java.util.StringTokenizer;
 
-class EIUGIFTS_Ver2 {
+class EIUGIFTS_VER2 {
     static InputReader reader = new InputReader(System.in);
     static StringBuilder stringBuilder = new StringBuilder();
 
     public static void main(String[] args) {
         int nItems = reader.nextInt();
-        long money = reader.nextLong();
-        List<Long> itemsPrice = createListAndSort(nItems);
+        int money = reader.nextInt();
+        List<Integer> itemsPrice = createListAndSort(nItems);
 
-        long bestTotal = -1;
-        long minGap    = Integer.MAX_VALUE;
-        int limit      = nItems - 1;
-        for (int i = 0; i < limit; i++) {
-            for (int j = i + 1; j < nItems; j++) {
-                long total = itemsPrice.get(i) + itemsPrice.get(j);
-                long gap   = itemsPrice.get(j) - itemsPrice.get(i);
-                if (total > money) {
-                    break;
-                } else if (total > bestTotal || ((total == bestTotal) && (minGap > gap))) {
+        int left = 0, right = itemsPrice.size() - 1;
+        int bestTotal = -1;
+        int minGap = Integer.MAX_VALUE;
+
+        while (left < right) {
+            int firstGiftPrice = itemsPrice.get(left);
+            int secondGiftPrice = itemsPrice.get(right);
+            int total = firstGiftPrice + secondGiftPrice;
+
+            if (total > money) {
+                right--;
+            } else {
+                int gap = secondGiftPrice - firstGiftPrice;
+                if (total > bestTotal || (total == bestTotal && gap < minGap)) {
                     bestTotal = total;
                     minGap = gap;
                 }
+                left++;
             }
         }
+
         if (bestTotal == -1) {
-            stringBuilder.append("-1");
+            stringBuilder.append("-1 -1");
         } else {
-            stringBuilder.append(bestTotal);
+            stringBuilder.append(bestTotal).append(" ").append(minGap);
         }
 
         System.out.println(stringBuilder);
     }
 
-    static List<Long> createListAndSort(int nIntegers) {
-        List<Long> aList = new ArrayList<>();
+    static List<Integer> createListAndSort(int nIntegers) {
+        List<Integer> aList = new ArrayList<>();
         for (int i = 0; i < nIntegers; i++) {
-            aList.add(reader.nextLong());
+            aList.add(reader.nextInt());
         }
         Collections.sort(aList);
         return aList;

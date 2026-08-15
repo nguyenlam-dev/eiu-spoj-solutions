@@ -1,54 +1,33 @@
 import java.util.*;
 import java.io.*;
 
-public class EICHTTRE {
+public class EIKARY_DEGREECHECK_VER1 {
     static final FastScanner SCANNER = new FastScanner();
     static final StringBuilder STRINGBUILDER = new StringBuilder();
 
     public static void main(String[] args) throws Exception {
-        int nTestCases = SCANNER.nextInt();
-        for (int i = 0; i < nTestCases; i++) {
-            solveTestCase();
-        }
-        System.out.print(STRINGBUILDER.toString());
-    }
-
-    public static void solveTestCase() throws IOException {
         int nVertices = SCANNER.nextInt();
-        int nEdges = SCANNER.nextInt();
+        int nEdges = nVertices - 1;
+        int kAry = SCANNER.nextInt();
 
         Vertex[] graph = createGraph(nVertices);
         connectGraph(nEdges, graph);
 
-        Vertex root = graph[0];
-        nVisitedVertices = 0;
-
-        if (DFS(root, null) && nVisitedVertices == nVertices) {
-            STRINGBUILDER.append("YES");
+        if (isKAry(graph, kAry)) {
+            System.out.print("Yes");
         } else {
-            STRINGBUILDER.append("NO");
+            System.out.print("No");
         }
-        STRINGBUILDER.append("\n");
     }
 
-    static int nVisitedVertices = 0;
+    public static boolean isKAry(Vertex[] graph, int kAry) {
+        for (Vertex current : graph) {
+            int maxDegree = current.id == 0 ? kAry : kAry + 1;
 
-    public static boolean DFS(Vertex current, Vertex parent) {
-        current.visited = true;
-        nVisitedVertices++;
-
-        // Meet visited vertex, but not the parent -> cycle
-        for (Vertex next : current.neighbours) {
-            if (!next.visited) {
-                // Early terminate when meet cycle, no need to deep dive
-                if (!DFS(next, current)) {
-                    return false;
-                }
-            } else if (next != parent) {
+            if (current.getNeighbourSize() > maxDegree) {
                 return false;
             }
         }
-
         return true;
     }
 
@@ -85,6 +64,9 @@ public class EICHTTRE {
             neighbours.add(vertex);
         }
 
+        public int getNeighbourSize() {
+            return neighbours.size();
+        }
     }
 
     static class FastScanner {

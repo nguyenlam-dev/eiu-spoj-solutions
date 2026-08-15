@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.StringTokenizer;
 
-public class MemberCardManagement {
+public class EICARDSYS_VER2 {
    static InputReader reader = new InputReader(System.in);
    static StringBuilder resultBuilder = new StringBuilder();
 

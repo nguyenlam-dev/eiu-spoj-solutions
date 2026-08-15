@@ -2,7 +2,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-public class EIUDFSPATH2 {
+public class EIUDFSPATH2_BACKTRACKING {
     static final Scanner SCANNER = new Scanner(System.in);
     static final StringBuilder STRINGBUILDER = new StringBuilder();
 

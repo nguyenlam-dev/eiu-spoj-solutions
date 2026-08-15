@@ -1,72 +1,107 @@
 import java.util.*;
 import java.io.*;
 
-public class EIKARY_DegreeCheck {
+public class EIMINDISTA_DIJSKTRA_VER2 {
     static final FastScanner SCANNER = new FastScanner();
     static final StringBuilder STRINGBUILDER = new StringBuilder();
 
     public static void main(String[] args) throws Exception {
-        int nVertices = SCANNER.nextInt();
-        int nEdges = nVertices - 1;
-        int kAry = SCANNER.nextInt();
+        int nNodes = SCANNER.nextInt();
+        int nEdges = SCANNER.nextInt();
 
-        Vertex[] graph = createGraph(nVertices);
+        Node[] graph = createGraph(nNodes);
         connectGraph(nEdges, graph);
 
-        if (isKAry(graph, kAry)) {
-            System.out.print("Yes");
-        } else {
-            System.out.print("No");
+        dijsktra(graph[0]);
+
+        for (Node node : graph) {
+            if (node.id == 0) {
+                continue;
+            }
+
+            if (node.distance == Long.MAX_VALUE) {
+                STRINGBUILDER.append(-1).append(" ");
+                continue;
+            }
+
+            STRINGBUILDER.append(node.distance).append(" ");
         }
+        System.out.println(STRINGBUILDER.toString());
     }
 
-    public static boolean isKAry(Vertex[] graph, int kAry) {
-        for (Vertex current : graph) {
-            int maxDegree = current.id == 0 ? kAry : kAry + 1;
+    public static void dijsktra(Node root) {
+        PriorityQueue<Node> pq = new PriorityQueue<>((a, b) -> Long.compare(a.distance, b.distance));
+        root.distance = 0;
+        pq.add(root);
 
-            if (current.getNeighbourSize() > maxDegree) {
-                return false;
+        while (!pq.isEmpty()) {
+            Node current = pq.poll();
+
+            for (Edge edge : current.neighbours) {
+                Node to = edge.to;
+                long newDistance = current.distance + edge.weight;
+
+                if (newDistance < to.distance) {
+                    to.distance = newDistance;
+                    to.prev = current;
+                    pq.add(to);
+                }
             }
         }
-        return true;
     }
 
-    public static Vertex[] createGraph(int nVertices) {
-        Vertex[] graph = new Vertex[nVertices];
+    public static Node[] createGraph(int nVertices) {
+        Node[] graph = new Node[nVertices];
 
         for (int i = 0; i < graph.length; i++) {
-            graph[i] = new Vertex(i);
+            graph[i] = new Node(i);
         }
 
         return graph;
     }
 
-    public static void connectGraph(int nEdges, Vertex[] graph) throws IOException {
+    public static void connectGraph(int nEdges, Node[] graph) throws IOException {
         for (int i = 0; i < nEdges; i++) {
-            Vertex u = graph[SCANNER.nextInt()];
-            Vertex v = graph[SCANNER.nextInt()];
+            Node u = graph[SCANNER.nextInt()];
+            Node v = graph[SCANNER.nextInt()];
+            long weight = SCANNER.nextLong();
 
-            u.connect(v);
-            v.connect(u);
+            u.connect(new Edge(v, weight));
+            v.connect(new Edge(u, weight));
         }
     }
 
-    static class Vertex {
+    public static void appendVertex(int id) {
+        STRINGBUILDER.append(id).append(" ");
+    }
+
+    static class Edge {
+        Node to = null;
+        long weight = 0;
+
+        public Edge(Node endPoint, long weight) {
+            this.to = endPoint;
+            this.weight = weight;
+        }
+    }
+
+    static class Node {
         int id;
         boolean visited = false;
-        List<Vertex> neighbours = new ArrayList<>();
+        long distance = Long.MAX_VALUE;
 
-        public Vertex(int id) {
+        Node prev = null;
+
+        List<Edge> neighbours = new ArrayList<>();
+
+        public Node(int id) {
             this.id = id;
         }
 
-        public void connect(Vertex vertex) {
-            neighbours.add(vertex);
+        public void connect(Edge e) {
+            neighbours.add(e);
         }
 
-        public int getNeighbourSize() {
-            return neighbours.size();
-        }
     }
 
     static class FastScanner {
