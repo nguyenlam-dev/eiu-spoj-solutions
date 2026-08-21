@@ -2,7 +2,7 @@
 
 This repository contains standalone Java solutions and reusable algorithm/I/O templates for competitive programming and academic coursework problems on the **[Eastern International University Online Judge (EIU OJ)](https://oj.eiu.edu.vn/)**.
 
-> **📅 Last Updated:** August 16, 2026
+> **📅 Last Updated:** August 21, 2026
 
 ---
 
@@ -13,15 +13,15 @@ Solutions are organized directly by academic subject area, with reusable travers
 ```text
 solutions/
 ├── applied-math/          (60 solutions - Applied Math in Computing)
-├── discrete-math/         (64 solutions - Discrete Mathematics)
+├── discrete-math/         (65 solutions - Discrete Mathematics)
 ├── dsa/                   (64 solutions - Data Structures & Algorithms)
 ├── intro-programming/     (5 solutions  - Introduction to Programming)
 └── sample/                (4 template files - Graph traversal & Fast I/O readers)
 ```
 
-- **Total Solutions:** 193 problem solution files
+- **Total Solutions:** 194 problem solution files
 - **Total Templates:** 4 reusable template files
-- **Grand Total:** 197 Java files (100% verified & compiled)
+- **Grand Total:** 198 Java files (100% verified & compiled)
 
 ### 🧪 Reusable Templates (`sample/`)
 Contains standalone, ready-to-use graph algorithms and custom readers:
@@ -48,13 +48,13 @@ Choosing the right input reader is critical to avoid **Time Limit Exceeded (TLE)
 
 Solutions follow the official problem codes assigned on [EIU OJ](https://oj.eiu.edu.vn/) (typically prefixed with `EI` or `EIU`):
 
-- **`EI<PROBLEM>.java`**  
+- **`EI<PROBLEM>.java`**
   Canonical and latest solution implementation for the problem.
 
-- **`EI<PROBLEM>_<ALGORITHM>.java`** (e.g., `EIBIPARTITE_BFS.java`, `EICHTTRE_DSU.java`, `EIMINDISTA_DIJSKTRA_VER1.java`, `EIUDFSPATH1_PARENT.java`, `EIUMEDARRAY4_PRIORITYQUEUE.java`)  
+- **`EI<PROBLEM>_<ALGORITHM>.java`** (e.g., `EIBIPARTITE_BFS.java`, `EICHTTRE_DSU.java`, `EIMINDISTA_DIJSKTRA_VER1.java`, `EIUDFSPATH1_PARENT.java`, `EIUMEDARRAY4_PRIORITYQUEUE.java`)
   Meaningful alternate implementations utilizing specific algorithms or data structures.
 
-- **`EI<PROBLEM>_VER1.java` / `EI<PROBLEM>_VER2.java`** (e.g., `EICARDSYS_VER1.java`, `EIUGIFTS_VER1.java`, `EIUCIRCUIT_VER1.java`)  
+- **`EI<PROBLEM>_VER1.java` / `EI<PROBLEM>_VER2.java`** (e.g., `EICARDSYS_VER1.java`, `EIUGIFTS_VER1.java`, `EIUCIRCUIT_VER1.java`)
   Standardized versioned implementations retained for comparative analysis.
 
 ---
