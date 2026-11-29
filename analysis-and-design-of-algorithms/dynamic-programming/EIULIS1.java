@@ -1,3 +1,6 @@
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Scanner;
 
 public class EIULIS1 {
@@ -12,17 +15,23 @@ public class EIULIS1 {
 
         sc.close();
 
-        int[] dp = new int[N];
-        dp[0] = 1;
+        List<Integer> tails = new ArrayList<>();
 
-        for (int i = 1; i < N; i++) {
-            for (int j = i - 1; j >= 0; j++) {
-                if (arr[j] < arr[i]) {
-                    dp[i] = Math.max(dp[i], dp[j] + 1);
-                }
+        for (Integer x : arr) {
+            // return -(insert index - 1) if not found, return index of x if found.
+            int position = Collections.binarySearch(tails, x);
+
+            if (position < 0) {
+                position = -(position + 1);
+            }
+
+            if (position == tails.size()) {
+                tails.add(x);
+            } else {
+                tails.set(position, x);
             }
         }
 
-        System.out.print(dp[N - 1]);
+        System.out.print(tails.size());
     }
 }
